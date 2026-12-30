@@ -180,7 +180,10 @@ header{position:relative;left:50%;transform:translateX(-50%);width:min(100vw - 2
 #today{display:none}
 @media (max-width:350px){#bar{gap:4px}#bar #mode,#bar #daily{padding:4px 7px}#bar #tide{font-size:12.5px}}
 .day #levels,.day #mode{display:none!important}.day #today{display:inline}.day #new{visibility:hidden}
-#share{display:none}.day #share{display:block}
+#share,#duel,#rank{display:none}.day #duel{display:block}
+#over #share{background:#fff2;color:#fff;font-size:15px;min-height:44px}
+#rank,#card .rang{font-size:15px;line-height:1.35;max-width:320px}#card .rang{margin:0 auto}
+.rang button{margin:0 0 4px!important;min-height:44px}#over .rang button{background:#7fd0f5}.rang small{display:block;font-size:13px;opacity:.85}
 #card img.shot{display:block;width:100%;max-width:min(300px,45vh);margin:0 auto 10px;border-radius:12px;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default}
 #stats{white-space:nowrap}
 @media (max-width:350px){#village .top{padding:12px 8px;gap:6px}#village .top b{font-size:14px}#village .top button{font-size:13px;padding:9px 7px}}
@@ -217,7 +220,7 @@ button{box-shadow:0 3px 0 #0004,inset 0 1px 0 #fff9}
 button:active:not(:disabled){translate:0 2px}
 #levels,#card .soft{box-shadow:none}
 .k1{--k:#f4845f;--l:#ffb38f;--d:#bd4f2c}.k2{--k:#7cb518;--l:#b4e34f;--d:#4b7808}.k3{--k:#9d4edd;--l:#cd93fb;--d:#6424a0}
-.k4{--k:#ef476f;--l:#ff8fa8;--d:#a81f43}.k5{--k:#f9a620;--l:#ffd075;--d:#b36d00}.k6{--k:#d5ad6c;--l:#f3dcae;--d:#957039}
+.k4{--k:#ef476f;--l:#ff8fa8;--d:#a81f43}.k5{--k:#f9a620;--l:#ffd075;--d:#b36d00}
 #board{position:relative;border-radius:10px;background:linear-gradient(var(--mer,#2280b8),var(--fond,#175f8e));box-shadow:0 0 0 3px var(--fond,#175f8e),0 5px 0 3px #0005,inset 0 6px 12px #0006}
 .corail{--fond:#0f6b77;--bord:#c98f70;--clair:#ffe6d6}
 #board::before,#board::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:10px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='44' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M8 12q6-6 12 0t12 0M46 33q5-5 10 0t10 0'/%3E%3C/svg%3E");opacity:.1;animation:swell 2.6s ease-in-out infinite alternate}
@@ -225,13 +228,14 @@ button:active:not(:disabled){translate:0 2px}
 @keyframes swell{from{opacity:.08}to{opacity:.34}}
 .c{border-radius:6px;background:linear-gradient(160deg,var(--clair,#f8e9bd),var(--sable,#e8d29a) 60%);box-shadow:0 8px 0 var(--bord,#b48d4e),inset 0 1px 0 #fff9}
 .c.w{background:#ffffff0a;box-shadow:inset 0 0 0 1px #ffffff12}
+.c.sunk{background:linear-gradient(#ffffff14,transparent),color-mix(in srgb,var(--sable,#e8d29a) 58%,transparent);box-shadow:inset 0 5px 7px #0005,inset 0 0 0 1px #ffffff2e}
+@supports not (color:color-mix(in srgb,red,blue)){.c.sunk{background:#f3dfae99}}
 .cube{position:absolute;left:0;right:0;top:-15%;bottom:0;border-radius:24%/20%;background:var(--d);box-shadow:0 2px 3px #0005;font-style:normal}
 .cube::before{content:"";position:absolute;inset:0 0 15%;border-radius:24%;background:var(--sceau) center/62% no-repeat,radial-gradient(circle at 32% 22%,var(--l),var(--k) 68%);box-shadow:inset 0 2px 1px #fff9,inset 0 -3px 4px var(--d)}
 .cube::after{content:"";position:absolute;left:15%;top:7%;width:46%;height:16%;border-radius:50%;background:#fff;opacity:.6}
 .k1{--sceau:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-opacity='.6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20 3 11Q5 4 12 4T21 11ZM12 20V5M12 20 7 6M12 20 17 6'/%3E%3C/svg%3E")}
 .k2{--sceau:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-opacity='.65' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 19Q3 6 20 4 20 20 5 19ZM5 19 14 10'/%3E%3C/svg%3E")}
 .k3{--sceau:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-opacity='.6' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3 14.7 9 21 9.6 16.3 14 17.7 20.5 12 17 6.3 20.5 7.7 14 3 9.6 9.3 9Z'/%3E%3C/svg%3E")}
-.k6{--sceau:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23f4845f'%3E%3Cellipse cx='12' cy='16' rx='5.500' ry='4.500'/%3E%3Ccircle cx='5' cy='10.500' r='2.300'/%3E%3Ccircle cx='9.500' cy='6.500' r='2.400'/%3E%3Ccircle cx='14.500' cy='6.500' r='2.400'/%3E%3Ccircle cx='19' cy='10.500' r='2.300'/%3E%3C/svg%3E")}
 .obj{position:absolute;left:-7%;bottom:3%;width:114%;height:auto;aspect-ratio:48/60;pointer-events:none;z-index:1}
 #board .c.rock,.c.mang{background:linear-gradient(160deg,var(--clair,#f8e9bd),var(--sable,#e8d29a) 60%);box-shadow:0 8px 0 var(--bord,#b48d4e),inset 0 1px 0 #fff9;padding:0}
 #board .c.w .obj{opacity:.45;translate:0 22%}
@@ -277,13 +281,13 @@ button:active:not(:disabled){translate:0 2px}
 <div id="ghost"></div>
 <div id="turn">📱 Tournez votre téléphone pour jouer</div>
 <div id="card"><div class="box" id="box"></div></div>
-<div id="over"><div id="who"></div><h2 id="why"></h2><p id="final"></p><button id="share">📤 Partager</button><button id="again">Rejouer</button><button id="home"></button><div id="rate"></div></div>
+<div id="over"><div id="who"></div><h2 id="why"></h2><p id="final"></p><div id="rank" class="rang" aria-live="polite"></div><button id="duel"></button><button id="share">📤 Partager l'image</button><button id="again">Rejouer</button><button id="home"></button><div id="rate"></div></div>
 <div id="map" role="dialog" aria-label="Carte des niveaux"><div class="top"><b id="sum"></b><button id="town">🏘️ Village</button><button id="tale">▶ Histoire</button><button class="x" id="mapx" aria-label="Fermer">✕</button></div><div id="way"></div></div>
 <div id="village" role="dialog" aria-label="Mon village"><div class="top"><b id="vsum"></b><button id="vother"></button><button class="x" id="vx" aria-label="Fermer">✕</button></div><div id="isle" aria-hidden="true"></div><div class="foot"><p id="vnew" aria-live="polite"></p><div class="gauge"><i id="vbar"></i></div><p id="vnext"></p><button id="vgo">Continuer</button></div></div>
 <div id="story" role="dialog" aria-label="Histoire"><div id="pic" aria-hidden="true"></div><div class="say"><p id="line" aria-live="polite"></p><p class="hint" id="hint"></p></div><button id="skip">Passer</button></div>
 <script>
-const N=9,V=40,W=-1,R=7,M=8,CRAB=10,ROOTS=3,BAG=6;
-const COLORS=['#f4845f','#7cb518','#9d4edd','#ef476f','#f9a620','#c9a063'];
+const N=9,V=40,W=-1,R=7,M=8,CRAB=10,ROOTS=3;
+const COLORS=['#f4845f','#7cb518','#9d4edd','#ef476f','#f9a620'];
 const SHAPES=['#','##','#|#','###','#|#|#','##|#.','##|.#','#.|##','.#|##','##|##','###|.#.','####','#|#|#|#','###|#..','#|#|##'];
 // Mode essai (hors de l'adresse publique) : tant que lab existe, tout s'écrit dans cet objet en mémoire.
 // La vraie progression n'est ni lue ni modifiée, et on la retrouve en quittant l'essai ou en rouvrant la page.
@@ -345,14 +349,13 @@ function tideText(){
   const left=3-S.moves%3,wait=!S.tut&&stuck()&&(canPump()||canHelp()),who=canPump()?'pompez':'appelez Biscuit';
   // plus de place : le chrono attend que le joueur pompe, et on le dit
   $('tide').textContent=wait?(storm?`⏸ Pause : ${who} !`:`Plus de place : ${who} !`):`🌊 Marée dans ${left} coup${left>1?'s':''}`+(storm?` · ⏱ ${S.time??limit()} s`:'');
-  $('tide').classList.toggle('giant',giantNext()&&!wait&&!S.free);
-  if(S.free&&!wait)$('tide').textContent=`🐾 La mer attend : ${S.free} sac${S.free>1?'s':''}`;
-  else if(giantNext()&&!wait)$('tide').textContent=`${SIDES[S.giant][0]} Vague : ${left} coup${left>1?'s':''}`+(storm?` · ⏱ ${S.time??limit()} s`:'');
+  $('tide').classList.toggle('giant',giantNext()&&!wait);
+  if(giantNext()&&!wait)$('tide').textContent=`${SIDES[S.giant][0]} Vague : ${left} coup${left>1?'s':''}`+(storm?` · ⏱ ${S.time??limit()} s`:'');
   $('tide').classList.toggle('hurry',storm&&S.time<=5&&!wait);
-  $('tide').classList.toggle('wait',wait||S.free>0);
+  $('tide').classList.toggle('wait',wait);
 }
 setInterval(()=>{
-  if(!storm||!S||S.tut||S.over||!S.moves||S.free||document.hidden||stuck()||getComputedStyle($('turn')).display!=='none'||['card','map','village','story'].some(x=>$(x).style.display==='flex'))return;
+  if(!storm||!S||S.tut||S.over||!S.moves||document.hidden||stuck()||getComputedStyle($('turn')).display!=='none'||['card','map','village','story'].some(x=>$(x).style.display==='flex'))return;
   S.time=(S.time??limit())-1;
   if(S.time>0){if(S.time<=5)sound('tourne');tideText();return}
   if(drag)stopDrag();
@@ -407,7 +410,7 @@ function island(level){
 const rescue=()=>!S.tut&&!S.day;
 const cut=()=>rescue()&&PATH().some(i=>S.g[i]===W);
 // S.help : coups de main restants ; chaque voisin sauvé en donne un par niveau
-const helpers=()=>({...(S.level>1&&{cat:2}),...(S.level>3&&{malo:1}),...(S.level>12&&{zoe:1})});
+const helpers=()=>({...(S.level>1&&{cat:1}),...(S.level>3&&{malo:1}),...(S.level>12&&{zoe:1})});
 const canHelp=()=>S.help?.cat>0&&S.g.some((v,i)=>v===0&&inner(i));
 // Vague géante : tous les 5 niveaux, la dernière marée balaie l'île depuis un côté annoncé dès le départ.
 // Dans chaque rangée elle avance de reach() cases (3 à la première, pour apprendre) ; un rocher, une mangrove ou STOP blocs l'arrêtent.
@@ -444,7 +447,7 @@ function plan(){
 }
 const NEWS=[
   {lvl:1,icon:'🛟',title:'Un passage à garder',text:'Pour débarquer, votre voisin a besoin du passage entre le quai et la maison. S\'il est sous l\'eau à l\'arrivée du radeau, il attend une marée de plus : asséchez-le avec une digue !'},
-  {lvl:2,key:'biscuit',who:'cat',icon:'🐱',title:'Biscuit retient la mer',text:'Trop de pointillés à couvrir ? Deux fois par niveau, touchez Biscuit : il rapporte trois sacs de sable à leur forme, et la marée attend que vous les ayez posés. Elle les emporte ensuite : ils n\'encombrent pas l\'île.'},
+  {lvl:2,who:'cat',icon:'🐱',title:'Biscuit vous aide',text:'Une fois par niveau, touchez Biscuit : il change les pièces qui vous restent, et une au moins trouve sa place. De quoi vous débloquer !'},
   {lvl:4,key:'malo',icon:'🪨',who:'malo',title:'Les rochers de Malo',text:'Une fois par niveau, Malo pose un rocher où vous voulez. Il y en a déjà sur l\'île : ils ne bougent pas et la mer ne les détruit pas. Ils comptent dans les lignes : servez-vous-en pour former vos digues.'},
   {lvl:7,icon:'💧',who:'awa',title:'La pompe d\'Awa',text:'Touchez Awa, puis une zone inondée : un carré de 3×3 s\'assèche. Vous en avez une par niveau, et chaque ligne en donne une autre (3 au maximum).'},
   {lvl:10,icon:'🌳',who:'turtle',title:'Les mangroves de la tortue',text:'Une mangrove protège les cases juste à côté d\'elle : un cadre vert les signale, inutile d\'y poser un bloc. Elle arrête 3 vagues (ses 3 points blancs), puis disparaît. Elle compte dans les lignes, et une digue qui passe par elle lui rend ses 3 points.'},
@@ -465,7 +468,7 @@ function announce(){
   // l'arrivée sur une nouvelle île s'affiche une fois, quel que soit le chemin pour y venir
   const land=SCENES.filter(x=>x.after===15.5);
   if(S.level>15&&!told.includes(15.5))return tell(land,announce);
-  const n=NEWS.find(x=>S.level>=x.lvl&&!wasSeen(x.key||x.lvl)&&(x.lvl>2||!S.day)&&(x.lvl!==10||S.g.includes(M)));
+  const n=NEWS.find(x=>S.level>=x.lvl&&!wasSeen(x.key||x.lvl)&&!S.day&&(x.lvl!==10||S.g.includes(M)));
   if(n)openCard(`<div class="big">${n.who?portrait(n.who,'hero'):n.icon}</div><h3>${n.title}</h3><p>${n.text}</p>`,[['Compris',()=>{markSeen(n.key||n.lvl);announce()}]]);
   else if(S.giant>=0&&!S.told&&!S.over&&!wasSeen('vague'+S.level))openCard(`<div class="big">🌊${treasure(S.level)}🌊</div><h3>Vague géante !</h3><p>${GIANT(SIDES[S.giant][1])}</p><p>Repoussez-la pour gagner le trésor.</p>`,[['C\'est parti',()=>{S.told=true;markSeen('vague'+S.level);saveGame()}]]);
 }
@@ -484,7 +487,7 @@ function recap(){
 const RECEPTION='https://script.google.com/macros/s/AKfycbwawyz6VbC81qAe4LxGuHQ2B5w0ntz17y1CChhjfV2sAQGLkvH6_zpfpDevriKwMIC5/exec';
 const LIVE=location.hostname.endsWith('.github.io');
 // VERSION part avec chaque avis, au début du mot : à changer à chaque nouvelle version
-const VERSION='v0.5';
+const VERSION='v0.6';
 const ASK_AFTER=3;
 const QUESTIONS=[
   ['Alors, ce jeu ?',['😴','Bof'],['🙂','Sympa'],['🤩','J\'adore']],
@@ -496,13 +499,42 @@ const send=async data=>{
   const r=await fetch(RECEPTION,{...(data&&{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)}),signal:AbortSignal.timeout?.(15000)});
   const d=await r.json();if(!d.ok)throw 0;return d;
 };
+// Se situer dans le défi du jour : le score part seulement quand le joueur le demande, avec la date et rien d'autre.
+// d.envoi : numéro tiré au hasard pour qu'un deuxième essai après une coupure ne compte pas double.
+// En dessous de RANK_MIN autres joueurs, « 7 sur 10 » n'aurait pas de sens : on le dit simplement.
+const RANK_MIN=10;
+function rankText({autres:n,moins}){
+  if(!n)return'🥇 Vous êtes le premier score du jour\u00a0! Revenez plus tard pour vous comparer.';
+  if(n>2&&moins===n)return`🥇 Meilleur score du jour pour l'instant, sur ${n+1} joueurs\u00a0!`;
+  if(n<RANK_MIN)return`Déjà ${n} autre${n>1?'s':''} joueur${n>1?'s':''} aujourd'hui. Il en faut ${RANK_MIN} pour vous comparer : revenez plus tard.`;
+  const k=Math.floor(10*moins/n);
+  return k?`📊 Vous faites mieux que ${k} joueur${k>1?'s':''} sur 10\u00a0!`:'Les autres ont pris de l\'avance aujourd\'hui. Nouvelle île demain\u00a0!';
+}
+function rankZone(zone,d){
+  const ask=async()=>{
+    zone.textContent='Un instant…';
+    if(!LIVE){zone.innerHTML=`${rankText({autres:40,moins:29})}<small>Exemple : rien n'est envoyé ici.</small>`;return}
+    try{
+      d.envoi=d.envoi||Array.from({length:4},()=>Math.random().toString(36).slice(2,8)).join('');
+      const a=await send({type:d.sent?'rang':'defi',jour:d.day,score:d.score,envoi:d.envoi});
+      d.sent=1;try{store.setItem('ile-defi',JSON.stringify(d))}catch(e){}
+      zone.textContent=rankText(a);
+    }catch(e){button('La comparaison n\'a pas marché. Réessayez.')}
+  };
+  const button=note=>{
+    zone.innerHTML=`<button>📊 Me comparer aux autres</button><small>${note}</small>`;zone.firstChild.onclick=ask;
+  };
+  // déjà envoyé : on relit seulement le classement, qui bouge toute la journée
+  d.sent?ask():button('Votre score est envoyé sans votre nom.');
+}
 const reached=()=>Math.max(S.day?1:S.level||1,savedLevel());
 // Fin de la première partie : un seul emoji, sur l'écran de fin, pour entendre aussi ceux qui arrêtent là.
 // Le script n'accepte que des avis à 3 réponses : les deux autres sont neutres et le mot le signale.
 function markRated(){rated=true;try{store.setItem('ile-avis1','1')}catch(e){}}
 function rateFirst(){
   const zone=$('rate');
-  if(!S.over||rated){if(!S.over)zone.innerHTML='';return}
+  // pas sur la fin du défi du jour, déjà bien remplie : la question attend la partie suivante
+  if(!S.over||rated||S.day&&!S.duel){if(!rated)zone.innerHTML='';return}
   zone.innerHTML=`<p>${QUESTIONS[0][0]}</p><div class="emo"></div><p class="small">${LIVE?'Un toucher suffit, envoyé sans votre nom.':'Maquette : rien n\'est envoyé.'}</p>`;
   const row=zone.querySelector('.emo'),info=zone.querySelector('.small');
   for(const[icon,label]of QUESTIONS[0].slice(1)){
@@ -804,12 +836,17 @@ function plantMangroves(){
     if(apart(i)){S.g[i]=M;S.m[i]=ROOTS}
   }
 }
-// day : date du défi du jour
-function start(saved,level,day){
+// day : date du défi du jour, ou code de l'île d'un défi entre amis ; more : voir S.duel et S.vs
+function start(saved,level,day,more){
   calmDay(!!(day||saved?.day));
   const land=saved||day?{}:island(level||savedLevel());
   if(saved&&saved.g&&saved.level){
     S=saved;
+    // partie de la v0.5 ou d'un essai, avec des sacs de sable (6) : ils deviennent de simples blocs
+    if(S.kept)S.hand=S.kept;
+    for(const k of['kept','free','aim','left','safe'])delete S[k];
+    S.g=S.g.map(v=>v===6?1:v);S.hand.forEach(q=>{if(q?.k===6)q.k=1});
+    keepBeat();
     // partie commencée avant l'arrivée des mangroves : on en plante, sauf si cela bloque le joueur
     if(S.level>=10&&!S.m&&!S.over){
       const g=[...S.g];plantMangroves();
@@ -818,7 +855,7 @@ function start(saved,level,day){
     }
   }else{
     S={...land};
-    S={...land,g:Array.from({length:81},(_,i)=>inner(i)?0:W),score:0,tides:0,moves:0,warn:[],hand:[],over:'',level:level||savedLevel(),...(day&&{day,n:0})};
+    S={...land,g:Array.from({length:81},(_,i)=>inner(i)?0:W),score:0,tides:0,moves:0,warn:[],hand:[],over:'',level:level||savedLevel(),...(day&&{day,n:0,...more})};
     S.hand=[piece(),piece(),piece()];
     if(!day&&S.level%5===0)S.giant=Math.random()*2|0;
     homes().forEach(i=>S.g[i]=9);
@@ -852,7 +889,9 @@ function tutorial(step){
 // le début de l'histoire s'affiche une fois, entre le tuto et la première partie
 function endTuto(){
   try{store.setItem('ile-tuto','1')}catch(e){}
-  const go=()=>start(loadGame());
+  let link;try{link=store.getItem('ile-invitation');if(link)store.setItem('ile-intro','1')}catch(e){}
+  if(link){start(loadGame());return invite()}
+  const go=()=>{try{store.removeItem('ile-intro')}catch(e){}start(loadGame())};
   // la deuxième image explique déjà le passage : pas d'écran de règle en plus
   told.includes(0)?go():tell(SCENES.filter(x=>!x.after),()=>{markSeen(1);go()});
 }
@@ -869,29 +908,117 @@ function dice(text){
 }
 const today=()=>{const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
 const dayName=(day,month='long')=>{const[y,m,d]=day.split('-');return new Date(y,m-1,d).toLocaleDateString('fr',{day:'numeric',month})};
-let dayS=null,keptStorm=null;
+let dayS=null,duelS=null,keptStorm=null;
 function calmDay(on){
   if(on&&keptStorm===null){keptStorm=storm;storm=false}
   else if(!on&&keptStorm!==null){storm=keptStorm;keptStorm=null}
 }
 // ile-defi : partie ou résultat du jour ; ile-defi-ici : le joueur était sur le défi en quittant
-function saveDay(){dayS=S;try{store.setItem('ile-defi',JSON.stringify(S));store.setItem('ile-defi-ici','1')}catch(e){}}
+function saveDay(){
+  if(S.over)keepScore(S.day,S.score);
+  try{
+    store.setItem('ile-defi-ici',S.duel?'duel':'1');
+    if(!S.duel){dayS=S;store.setItem('ile-defi',JSON.stringify(S))}
+    else if(S.over){duelS=null;store.removeItem('ile-duel')}
+    else{duelS=S;store.setItem('ile-duel',JSON.stringify(S))}
+  }catch(e){}
+}
 function dayGame(){
   let d=dayS;if(!d)try{d=JSON.parse(store.getItem('ile-defi'))}catch(e){}
   return d&&d.day===today()&&d.g?.length===81&&d.hand?.length===3?d:null;
 }
-const onDay=()=>{try{return!!store.getItem('ile-defi-ici')&&!!dayGame()&&!dayGame().over}catch(e){return false}};
-function openDay(){
-  if(S.day)return start(loadGame());
-  const d=dayGame();
-  if(d)return d.over?shareDay(d):start(d);
-  openCard('<div class="big">📅</div><h3>Défi du jour</h3><p>La même île et les mêmes pièces pour tout le monde. Un essai par jour.</p>',[['Jouer',()=>start(null,DAY_LEVEL,today())],['Plus tard']]);
+// Défi entre amis : une île tirée d'un code, à jouer une fois, puis à envoyer dans un lien avec son score.
+// Tout est dans le lien, sans serveur : #defi=1.<date ou code>.<score>. Ni nom ni message libre.
+// Le 1 est la version des règles : à augmenter si un changement donne une autre île pour le même code.
+// S.duel : partie entre amis (hors défi du jour) ; S.vs : score de l'ami à battre
+// ile-duel : partie entre amis en cours ; ile-duels : nos scores par île ; ile-invitation : lien reçu, pas encore traité
+const LINK=/^#defi=1\.(\d{4}-\d\d-\d\d|[a-z][a-z0-9]{5})\.(\d{1,5})$/;
+const pts=n=>n.toLocaleString('fr');
+const duels=()=>{try{return JSON.parse(store.getItem('ile-duels'))||{}}catch(e){return{}}};
+function keepScore(seed,score){
+  const all=duels();if(all[seed]!==undefined)return;
+  all[seed]=score;try{store.setItem('ile-duels',JSON.stringify(Object.fromEntries(Object.entries(all).slice(-60))))}catch(e){}
 }
+function duelGame(){
+  let d=duelS;if(!d)try{d=JSON.parse(store.getItem('ile-duel'))}catch(e){}
+  return d&&d.duel&&!d.over&&d.g?.length===81&&d.hand?.length===3?d:null;
+}
+// partie de défi à reprendre si le joueur était dessus en quittant
+const onDay=()=>{try{const at=store.getItem('ile-defi-ici'),d=at==='duel'?duelGame():at?dayGame():null;return d&&!d.over?d:null}catch(e){return null}};
+// retour aux niveaux ; un joueur arrivé par un lien découvre alors le début de l'histoire
+function leaveDay(){let late;try{late=store.getItem('ile-intro')}catch(e){}late?endTuto():start(loadGame())}
+function newDuel(){
+  const code='a'+Array.from({length:5},()=>(Math.random()*36|0).toString(36)).join('');
+  confirmLoss('Commencer un nouveau défi ?','Commencer',()=>start(null,DAY_LEVEL,code,{duel:1}),duelGame());
+}
+function openDay(){
+  if(S.day)return leaveDay();
+  const d=dayGame(),u=duelGame();
+  openCard('<div class="big">📅</div><h3>Les défis</h3><section><b>Défi du jour :</b> la même île et les mêmes pièces pour tout le monde. Un essai par jour.</section><section><b>Entre amis :</b> jouez une île, puis envoyez-la. Votre ami essaie de battre votre score.</section>',[
+    [d?.over?'📅 Mon résultat du jour':d?'📅 Reprendre le défi du jour':'📅 Jouer le défi du jour',()=>d?.over?shareDay(d):d?start(d):start(null,DAY_LEVEL,today())],
+    [u?'🤝 Reprendre le défi entre amis':'🤝 Défier un ami',()=>u?start(u):newDuel()],['Fermer']]);
+}
+const verdict=(me,ami)=>me>ami?['🏆','Vous gagnez\u00a0!']:me<ami?['🌊','Votre ami gagne cette fois\u00a0!']:['🤝','Égalité parfaite\u00a0!'];
+const duelLabel=d=>d.vs===undefined?'🤝 Défier un ami':'🤝 Envoyer mon score';
+function sendDuel(d){
+  const hash=`#defi=1.${d.day}.${d.score}`;
+  const text=`J'ai marqué ${pts(d.score)} points sur Sauve ton île 🏝️ ${d.vs===undefined?'Fais mieux que moi, sur la même île\u00a0!':'Compare avec ton score\u00a0!'}`;
+  if(!LIVE)return mockDuel(hash,text);
+  const url=location.origin+location.pathname+hash;
+  const copy=async()=>{
+    let ok=true;try{await navigator.clipboard.writeText(text+' '+url)}catch(e){ok=false}
+    openCard(`<div class="big">🤝</div><h3>${ok?'Lien copié\u00a0!':'Copiez ce message'}</h3><p>${ok?'Collez-le dans un message à votre ami.':'Puis envoyez-le à votre ami.'}</p><textarea rows="5" readonly aria-label="Message à envoyer"></textarea>`,[['Fermer']]);
+    $('box').querySelector('textarea').value=text+' '+url;
+  };
+  if(navigator.share)navigator.share({text,url}).catch(e=>{if(e.name!=='AbortError')copy()});
+  else copy();
+}
+// Hors de l'adresse publique, le lien ne mène nulle part : on joue les deux rôles sur le même téléphone.
+// L'ami a sa propre mémoire d'essai (lab.ami) ; labKept garde celle d'avant pour y revenir avec sa réponse.
+let labKept=null;
+function mockDuel(hash,text){
+  const back=lab?.ami;
+  openCard(`<div class="big">🤝</div><h3>${back?'Votre ami vous répond':'Le message envoyé'}</h3><section>« ${text} »</section><p class="small">Maquette : le vrai lien marchera quand le jeu aura son adresse publique.</p>`,[
+    [back?'👀 Recevoir sa réponse':'👀 Jouer à la place de mon ami',()=>{
+      if(!lab)saveGame();
+      if(back)lab=labKept;
+      else{labKept=lab;lab={ami:'1','ile-tuto':'1','ile-avis':'1','ile-avis1':'1','ile-recit':'[0]','ile-vu-1':'1'}}
+      recall();start(onDay()||loadGame());readLink(hash);
+    }],['Fermer']]);
+}
+function readLink(hash){
+  if(!hash.startsWith('#defi='))return;
+  if(!LINK.test(hash))return S.tut?0:openCard('<div class="big">🤝</div><h3>Ce lien ne marche pas</h3><p>Il est incomplet ou d\'une autre version du jeu. Demandez-en un nouveau à votre ami.</p>',[['Fermer']]);
+  try{store.setItem('ile-invitation',hash)}catch(e){}
+  invite();
+}
+function invite(){
+  let m;try{m=LINK.exec(store.getItem('ile-invitation'))}catch(e){}
+  if(!m||S.tut)return;
+  const seed=m[1],vs=+m[2],daily=seed===today(),d=daily?dayGame():null,done=()=>{try{store.removeItem('ile-invitation')}catch(e){}};
+  const mine=duels()[seed]??(d?.over?d.score:undefined);
+  if(mine!==undefined){
+    done();const[icon,title]=verdict(mine,vs);
+    return openCard(`<div class="big">${icon}</div><h3>${title}</h3><p>Vous : <b>${pts(mine)}</b> · Votre ami : <b>${pts(vs)}</b></p>`,[['🔁 Revanche sur une nouvelle île',newDuel],['Fermer']]);
+  }
+  const u=duelGame(),same=d||(u?.day===seed?u:null);
+  openCard(`<div class="big">🤝</div><h3>Un ami vous défie\u00a0!</h3><p>Score à battre : <b>${pts(vs)}</b></p><p>Même île, mêmes pièces, un seul essai.</p>`,[['Relever le défi',()=>{
+    const go=()=>{done();if(same){same.vs=vs;start(same)}else start(null,DAY_LEVEL,seed,{...(!daily&&{duel:1}),vs})};
+    same||daily?go():confirmLoss('Remplacer votre défi en cours ?','Remplacer',go,u);
+  }],['Non merci',done]]);
+}
+// le lien est lu une fois puis retiré de l'adresse, pour ne pas revenir à chaque ouverture
+function checkLink(){
+  const hash=location.hash;
+  if(hash.startsWith('#defi=')){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}readLink(hash)}
+  else invite();
+}
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#defi=')){if(lab)labQuit();checkLink()}});
 function dayBar(){
   const on=!!S.day,b=$('daily');document.body.classList.toggle('day',on);
-  b.textContent=on?'↩':'📅';b.setAttribute('aria-label',on?'Revenir aux niveaux':'Défi du jour');
+  b.textContent=on?'↩':'📅';b.setAttribute('aria-label',on?'Revenir aux niveaux':'Les défis');
   b.classList.toggle('fresh',!on&&!dayGame()?.over);
-  if(on)$('today').textContent='📅 '+dayName(S.day,'short');
+  if(on)$('today').textContent=S.vs!==undefined?'🎯 '+pts(S.vs):S.duel?'🤝 Défi':'📅 '+dayName(S.day,'short');
 }
 // image du résultat, dessinée dans le téléphone
 function dayPicture(d){
@@ -916,9 +1043,10 @@ function shareDay(d){
   // image prête avant le toucher : le partage doit suivre immédiatement le geste
   const file=new Promise(ok=>cv.toBlob(b=>ok(new File([b],name,{type:'image/png'})),'image/png'));
   let ready=null;file.then(q=>ready=q);
-  openCard('<img class="shot" alt="Résultat du défi du jour"><p class="small">Nouvelle île demain !</p><p class="err" role="status"></p>',[['📤 Partager'],['Fermer']]);
+  openCard('<img class="shot" alt="Résultat du défi du jour"><div class="rang" aria-live="polite"></div><p class="small">Nouvelle île demain !</p><p class="err" role="status"></p>',[['📤 Partager l\'image'],[duelLabel(d),()=>sendDuel(d)],['Fermer']]);
+  rankZone($('box').querySelector('.rang'),d);
   const box=$('box'),info=box.querySelector('.err');box.querySelector('img').src=cv.toDataURL('image/png');
-  box.querySelector('button').onclick=async()=>{
+  box.querySelector(':scope>button').onclick=async()=>{
     const pic=ready||await file;
     if(navigator.canShare?.({files:[pic]}))try{return await navigator.share({files:[pic]})}catch(e){if(e.name==='AbortError')return}
     // partage impossible ici : on enregistre l'image, sinon l'appui long reste possible
@@ -979,9 +1107,7 @@ function place(h,r,c){
   S.score+=cells(p).length*10;S.hand[h]=null;$('msg').textContent='';sound('pose');
   dikes();
   if(S.hand.every(x=>!x))S.hand=[piece(),piece(),piece()];
-  // pièces de Biscuit : elles ne font pas avancer la marée
-  if(S.free>0)S.free--;
-  else if(++S.moves%3===0)flood();
+  if(++S.moves%3===0)flood();
   checkStuck();
   if(S.tut){S.goal=[];S.lock=true;S.wait=true;$('msg').textContent=''}
   else if(S.over)sound(S.won?'gagne':'perdu',.6);
@@ -995,52 +1121,19 @@ function checkStuck(){
   else if(canHelp())$('msg').textContent='Plus de place : appelez Biscuit !';
   else S.over='Plus de place pour vos pièces';
 }
-// Biscuit retient la mer : il rapporte trois pièces taillées pour les cases menacées, et la marée attend qu'elles soient posées.
-// Ce sont des sacs de sable (BAG) : la marée suivante les emporte tous, ils n'encombrent donc pas l'île.
-// Les pièces se choisissent l'une après l'autre sur une copie de la grille : les trois ont donc leur place.
-const full=(g,clear)=>{
-  const keep=S.g;S.g=g;const l=lines();
-  if(clear)l.flat().forEach(i=>{if(g[i]>0&&!fixed(i))g[i]=0});
-  S.g=keep;return l.length;
-};
-const bare=()=>S.warn.filter(i=>S.g[i]===0&&guard(i)===undefined);
-function fetchPieces(){
-  const g=[...S.g],out=[];let aim=new Set(bare());
-  if(giantNext()){
-    // vague géante : seules comptent les rangées dont une maison est touchée, entre la mer et cette maison
-    const lanes=homes().filter(h=>S.warn.includes(h)).flatMap(h=>{const[r,c]=rc(h),n=S.giant?c:r,k=S.giant?r:c;return Array.from({length:n-1},(_,d)=>lane(k,d+1))});
-    if(lanes.length)aim=new Set(lanes.filter(i=>S.g[i]===0));
-  }
-  while(out.length<3){
-    let best=null;
-    for(const shape of SHAPES)for(let t=0,p={s:shape,k:1};t<4;t++,p=rotate(p)){
-      const cs=cells(p);
-      for(let i=0;i<81;i++){
-        const[r,c]=rc(i),at=cs.map(([a,b])=>r+a<N&&c+b<N?(r+a)*N+c+b:-1);
-        if(at.some(j=>j<0||g[j]!==0))continue;
-        // couvrir les pointillés, finir une digue, et ne pas encombrer le reste de l'île
-        at.forEach(j=>g[j]=1);
-        const hit=at.filter(j=>aim.has(j)).length,v=hit*10-(at.length-hit)*5+full(g)*30+Math.random();
-        at.forEach(j=>g[j]=0);
-        if(!best||v>best.v)best={v,at,s:p.s};
-      }
-    }
-    if(!best)break;
-    best.at.forEach(j=>{g[j]=1;aim.delete(j)});
-    full(g,true);
-    out.push({s:best.s,k:BAG});
-  }
-  while(out.length<3)out.push({s:'#',k:BAG});
-  return out;
+// La marée monte tous les 3 coups, au moment où les 3 pièces sont posées : il doit toujours rester autant de pièces que de coups.
+// Une partie décalée par une version précédente retrouve ce rythme à la reprise.
+function keepBeat(){
+  const left=S.hand.filter(Boolean).length;
+  if(!S.tut&&!S.over&&left)S.moves+=3-left-S.moves%3;
 }
+// Biscuit change les pièces qui restent, et celles-là seulement ; une au moins trouve sa place.
 function askCat(){
   if(!canHelp()||S.over||S.lock)return;
   if(drag)stopDrag();
-  S.hand=fetchPieces();S.free=3;
-  S.help.cat--;sel=-1;$('msg').textContent='🐾 Biscuit retient la mer : posez ses 3 sacs de sable, la marée attend !';sound('tourne');sound('pose',.12);render();
+  do S.hand=S.hand.map(p=>p&&piece());while(!S.hand.some(p=>p&&anyFit(p)));
+  S.help.cat--;sel=-1;$('msg').textContent='🐾 Biscuit rapporte de nouvelles pièces !';sound('tourne');sound('pose',.12);render();
 }
-// le moment où Biscuit sert le plus (on ne le signale pas pour son dernier passage, à garder si la place manque) : dernier coup avant la marée, et trop de cases ou une maison encore à découvert
-const catTime=()=>S.help?.cat>1&&canHelp()&&!S.over&&!S.free&&S.moves%3===2&&(bare().length>=4||S.warn.some(i=>S.g[i]===9&&guard(i)===undefined));
 // Crabe (à partir du niveau 19) : il change de case à chaque marée et compte dans les lignes.
 // Pris dans une digue, il rend un coup de main ; un autre arrive deux marées plus tard.
 function moveCrab(){
@@ -1075,9 +1168,11 @@ function askMalo(i){
   dikes();checkStuck();if(S.over)sound('perdu',.6);render();
 }
 function pump(i){
-  const[r,c]=rc(i);
-  const zone=S.g.map((v,j)=>j).filter(j=>inner(j)&&S.g[j]===W&&Math.abs(rc(j)[0]-r)<2&&Math.abs(rc(j)[1]-c)<2);
-  if(!zone.length){$('msg').textContent='Touchez une case inondée de l\'île.';return}
+  const wetland=S.g.map((v,j)=>j).filter(j=>inner(j)&&S.g[j]===W);
+  if(!wetland.length){sel=-1;$('msg').textContent='Rien à pomper : votre île est au sec.';return render()}
+  const around=k=>wetland.filter(j=>Math.abs(rc(j)[0]-rc(k)[0])<2&&Math.abs(rc(j)[1]-rc(k)[1])<2);
+  // rien à pomper à cet endroit (mer profonde, bord) : la pompe va à la case inondée la plus proche
+  const zone=around(i).length?around(i):around(nearest(wetland,i));
   zone.forEach(j=>{S.g[j]=0;fx.back.push(j)});
   S.pump--;sel=-1;S.warn=S.warn.filter(wet);$('msg').textContent='';sound('digue');
   checkStuck();if(S.over)sound('perdu',.6);render();
@@ -1096,8 +1191,6 @@ function flood(){
     if(S.g[i]===9){S.g[i]=W;S.over='Le village est sous l\'eau'}
     else S.g[i]=S.g[i]>0?0:W;
   }
-  // les sacs de sable de Biscuit partent avec la marée
-  S.g.forEach((v,i)=>{if(v===BAG){S.g[i]=0;fx.gone[i]=v}});
   S.tides++;S.score+=20;moveCrab();
   // une case inondée ou le crabe peut compléter une ligne : la digue agit tout de suite
   if(!S.over)dikes();
@@ -1135,6 +1228,8 @@ function render(){
   S.g.forEach((v,i)=>{
     const d=document.createElement('div');d.className='c';d.dataset.i=i;
     if(v===W)d.classList.add('w');
+    // sable noyé, que la pompe et les digues peuvent assécher, à distinguer de la mer profonde
+    if(v===W&&inner(i))d.classList.add('sunk');
     if(v===R){d.classList.add('rock');d.innerHTML=obj('rock')}
     else if(v===M){
       d.classList.add('mang');d.innerHTML=obj('tree');
@@ -1199,10 +1294,10 @@ function render(){
   $('stats').style.display=S.tut?'none':'flex';document.body.classList.toggle('tut',!!S.tut);document.body.classList.toggle('corail',!!S.deep);
   const pb=$('pump');pb.style.display=S.level>=7&&!S.tut?'flex':'none';
   pb.innerHTML=face1('awa')+`<span>${sel===-2?'Où ?':'Pompe ×'+(S.pump||0)}</span>`;pb.setAttribute('aria-label',`Pompe d'Awa, reste ${S.pump||0}`);
-  for(const[id,name,uses]of[['cat','Biscuit','trois sacs de sable avant la marée'],['malo','Malo','poser un rocher'],['zoe','Zoé','calmer la prochaine marée']]){
+  for(const[id,name,uses]of[['cat','Biscuit','changer les pièces'],['malo','Malo','poser un rocher'],['zoe','Zoé','calmer la prochaine marée']]){
     const b=$(id),n=S.help?.[id];b.style.display=n===undefined||S.tut?'none':'flex';
-    b.innerHTML=face1(id)+`<span>${id==='malo'?(sel===-3?'Où ?':'Rocher'):id==='zoe'?'Phare':'Sacs'}${n>1?' ×'+n:''}</span>`;b.disabled=!n;b.setAttribute('aria-label',`${name} : ${uses}, reste ${n||0}`);
-    b.classList.toggle('sel',id==='malo'&&sel===-3);b.classList.toggle('urgent',id==='cat'&&(!canPump()&&stuck()&&canHelp()||catTime()));
+    b.innerHTML=face1(id)+`<span>${id==='malo'?(sel===-3?'Où ?':'Rocher'):id==='zoe'?'Phare':'Pièces'}${n>1?' ×'+n:''}</span>`;b.disabled=!n;b.setAttribute('aria-label',`${name} : ${uses}, reste ${n||0}`);
+    b.classList.toggle('sel',id==='malo'&&sel===-3);b.classList.toggle('urgent',id==='cat'&&!canPump()&&stuck()&&canHelp());
   }
   pb.classList.toggle('sel',sel===-2);
   const need=canPump()&&stuck();pb.classList.toggle('urgent',need);
@@ -1212,8 +1307,10 @@ function render(){
 $('over').style.display=S.over?'flex':'none';
   $('why').textContent=S.over;
   $('who').innerHTML=S.over?portrait(visitor()[0],'',S.won?'joie':'triste'):'';
-  $('final').innerHTML=S.over?`<b>${visitor()[1]} ${S.won?'est à l\'abri\u00a0!':'attend encore au large.'}</b><br>${S.day?'Défi du '+dayName(S.day):'Niveau '+S.level} · Score : ${S.score}${S.gift?`<br>${S.gift} Trésor de la mer\u00a0! +500`:''}`:'';
+  $('final').innerHTML=S.over?`<b>${visitor()[1]} ${S.won?'est à l\'abri\u00a0!':'attend encore au large.'}</b><br>${S.duel?'Défi entre amis':S.day?'Défi du '+dayName(S.day):'Niveau '+S.level} · Score : ${S.score}${S.vs===undefined?'':`<br>${verdict(S.score,S.vs).join(' ')} Votre ami : ${pts(S.vs)}`}${S.gift?`<br>${S.gift} Trésor de la mer\u00a0! +500`:''}`:'';
   $('again').textContent=S.day?'Continuer':S.won?'Niveau suivant':'Réessayer';
+  $('share').style.display=S.day&&!S.duel?'block':'none';$('duel').textContent=duelLabel(S);
+  $('rank').style.display=S.over&&S.day&&!S.duel?'block':'none';if(S.over&&S.day&&!S.duel)rankZone($('rank'),S);
   const site=built()>builtSeen;
   $('home').style.display=S.won&&!S.day?'':'none';$('home').classList.toggle('fresh',site);
   $('home').textContent=site?`🔨 Construit : ${BUILDS[built()-1][1].replace(/^L(es|a|e) /,m=>m.toLowerCase())}\u00a0!`:`🏘️ ${nextBuild()}`;
@@ -1225,6 +1322,9 @@ $('over').style.display=S.over?'flex':'none';
 // Glisser-déposer : la pièce suit le doigt et s'aimante à la grille
 const size=p=>{const cs=cells(p);return[Math.max(...cs.map(q=>q[0]))+1,Math.max(...cs.map(q=>q[1]))+1]};
 const geo=()=>{const k=$('board').children;const a=k[0].getBoundingClientRect(),b=k[1].getBoundingClientRect();return{x:a.left,y:a.top,w:a.width,step:b.left-a.left}};
+const cellAt=e=>{const g=geo(),q=v=>Math.max(0,Math.min(N-1,Math.floor(v/g.step)));return q(e.clientY-g.y)*N+q(e.clientX-g.x)};
+// parmi ces cases, la plus proche de celle qu'on touche
+const nearest=(list,i)=>{const far=j=>Math.hypot(rc(i)[0]-rc(j)[0],rc(i)[1]-rc(j)[1]);return[...list].sort((a,b)=>far(a)-far(b))[0]};
 function corner(p,e){
   const g=geo(),[h,w]=size(p);
   const up=e.pointerType==='mouse'?0:h*g.step/2+45;
@@ -1240,7 +1340,7 @@ function snap(p,left,top){
   return best;
 }
 function clearPreview(){
-  document.querySelectorAll('.c.ok').forEach(e=>{e.classList.remove('ok','k1','k2','k3','k4','k5','k6')});
+  document.querySelectorAll('.c.ok').forEach(e=>{e.classList.remove('ok','k1','k2','k3','k4','k5')});
 }
 function preview(p,o){
   clearPreview();if(!o)return;
@@ -1279,13 +1379,15 @@ addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,img'))e.
 document.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
 $('cat').onclick=askCat;$('zoe').onclick=askZoe;
 $('malo').onclick=()=>{if(S.help?.malo&&!S.over){sel=sel===-3?-1:-3;$('msg').textContent=sel===-3?'Touchez une case libre : la mer ne casse pas un rocher.':'';render()}};
-$('pump').onclick=()=>{if(S.pump&&!S.over){sel=sel===-2?-1:-2;render()}};
+$('pump').onclick=()=>{if(S.pump&&!S.over){
+  if(!canPump()){$('msg').textContent='Rien à pomper : votre île est au sec.';return}
+  sel=sel===-2?-1:-2;render()}};
 $('board').addEventListener('click',e=>{
-  if(sel===-2){const t=e.target.closest('.c');if(t)pump(+t.dataset.i);return}
-  if(sel===-3){const t=e.target.closest('.c');if(t)askMalo(+t.dataset.i);return}
+  const spot=cellAt(e);
+  if(sel===-2)return pump(spot);
+  if(sel===-3)return askMalo(spot);
   const p=S.hand[sel];if(sel<0||!p)return;
-  const el=e.target.closest('.c');if(!el)return;
-  const[r,c]=rc(+el.dataset.i),[h,w]=size(p);
+  const[r,c]=rc(spot),[h,w]=size(p);
   const g=geo(),o=snap(p,g.x+(c-(w-1>>1))*g.step,g.y+(r-(h-1>>1))*g.step);
   if(!o||!place(sel,...o))$('msg').textContent=S.tut?'Posez la pièce sur les cases qui clignotent.':'La pièce ne rentre pas ici.';
 });
@@ -1300,20 +1402,20 @@ musicLabel();
 $('mode').onclick=()=>confirmLoss(storm?'Passer en mode calme ?':'Passer en mode tempête ?','Changer de mode',()=>{storm=!storm;try{store.setItem('ile-mode',storm?'tempete':'calme')}catch(e){}start(null,S.level);$('msg').textContent=storm?'⛈️ Mode tempête : chrono et score ×2.':'🌤️ Mode calme : sans chrono.'});
 addEventListener('pointerup',()=>{try{ctx().resume()}catch(e){}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame();if(audio)document.hidden?audio.suspend():audio.resume()});
-$('daily').onclick=openDay;$('share').onclick=()=>shareDay(S);
+$('daily').onclick=openDay;$('share').onclick=()=>shareDay(S);$('duel').onclick=()=>sendDuel(S);
 $('new').onclick=()=>S.tut?endTuto():confirmLoss('Recommencer le niveau ?','Recommencer',()=>start(null,S.level));
 $('again').onclick=()=>{
-  markRated();
+  if(!S.day||S.duel)markRated();
   // la suite de l'histoire passe avant la demande d'avis, qui attend alors la partie d'après
   // seuls le début et le retour de maman s'imposent ; les autres souvenirs se regardent depuis la carte
   const due=S.won&&!S.day?SCENES.filter(x=>[0,15,30].includes(x.after)&&unlocked(x)&&!told.includes(x.after)):[];
-  const next=()=>S.day?start(loadGame()):start(null,S.won?S.level+1:S.level);
+  const next=()=>S.day?leaveDay():start(null,S.won?S.level+1:S.level);
   ends++;try{store.setItem('ile-parties',ends)}catch(e){}
   due.length?tell(due,next):ends>=ASK_AFTER&&!asked?opinion(next):next();
 };
 // relit tout ce qui est gardé d'une partie à l'autre
 function recall(){
-  storm=rated=asked=false;ends=builtSeen=0;told=[];best={};dayS=keptStorm=null;
+  storm=rated=asked=false;ends=builtSeen=0;told=[];best={};dayS=duelS=keptStorm=null;
   for(const k in seen)delete seen[k];
   const read=k=>JSON.parse(store.getItem(k));
   try{storm=store.getItem('ile-mode')==='tempete';rated=!!store.getItem('ile-avis1');ends=+store.getItem('ile-parties')||0;asked=!!store.getItem('ile-avis');builtSeen=+store.getItem('ile-village')||0}catch(e){}
@@ -1333,11 +1435,11 @@ function labStart(n){
   for(const x of['map','village','story'])$(x).style.display='none';
   recall();start(null,n);
 }
-function labQuit(){lab=null;recall();start(onDay()?dayGame():loadGame())}
+function labQuit(){lab=null;recall();start(onDay()||loadGame())}
 // fin : gagne tout de suite ; sinon, avance juste avant la dernière marée
 function labSkip(win){
   if(S.tut||S.over)return;
-  S.tides=goalTides()-1;S.moves-=S.moves%3;S.free=0;
+  S.tides=goalTides()-1;keepBeat();
   if(win){
     PATH().forEach(i=>{if(S.g[i]===W)S.g[i]=0});S.warn=[];
     if(S.giant>=0){delete S.giant;S.calmed=true}
@@ -1367,7 +1469,7 @@ function title(){
   h.innerHTML=lab?'<button>🧪 Essai</button><button aria-label="Niveau suivant">⏭</button>':'Sauve ton île <button aria-label="Mode essai">🧪</button>';
   const[a,b]=h.querySelectorAll('button');a.onclick=openLab;if(b)b.onclick=()=>labStart((S.level||0)+1);
 }
-function boot(d){recall();let seen;try{seen=store.getItem('ile-tuto')}catch(e){}if(d&&d.g&&!d.tut)start(d);else if(seen)start(onDay()?dayGame():loadGame());else tutorial(1)}
+function boot(d){recall();let seen;try{seen=store.getItem('ile-tuto')}catch(e){}if(d&&d.g&&!d.tut)start(d);else if(seen)start(onDay()||loadGame());else tutorial(1);checkLink()}
 window.claude?.hot?.snapshot(()=>lab?null:S);
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 </script>
