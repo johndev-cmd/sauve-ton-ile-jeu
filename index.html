@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Sauve ton île</title>
+<meta name="claude:search" content="Sauve ton île est un puzzle de blocs sur une grille où la mer monte. On place des pièces, on complète des lignes pour repousser l'eau et on protège le village. Jeu jouable au doigt sur téléphone, proche des puzzles de blocs.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0e3a53;color:#fff;font-family:system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12px;user-select:none;-webkit-user-select:none}
+main{width:100%;max-width:420px;max-width:clamp(270px,calc(100vh - 390px),420px);max-width:clamp(270px,calc(100dvh - 390px),420px)}
+header{display:flex;justify-content:space-between;align-items:baseline}
+h1{font-size:19px;white-space:nowrap}
+#stats{display:flex;justify-content:space-between;margin:8px 0;font-size:15px}
+#tide{background:#145074;border-radius:10px;padding:8px;text-align:center;font-size:15px;margin-bottom:8px}
+#board{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;touch-action:none}
+.c{aspect-ratio:1;border-radius:5px;background:#e8d29a;display:flex;align-items:center;justify-content:center;font-size:20px;position:relative}
+.c.w{background:#2280b8}
+.c.b{box-shadow:inset 0 -4px 0 #0004}
+.c.warn::after{content:"";position:absolute;inset:2px;border:3px dashed #d7263d;border-radius:5px}
+.c.ok{outline:3px solid #fff;outline-offset:-3px}
+#tray{display:flex;gap:8px;margin-top:4px;touch-action:none}
+.slot{flex:1;height:84px;background:#145074;border:2px solid transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:pointer}
+.slot.sel{border-color:#ffd166}
+.slot.no{opacity:.35}
+.mini{display:grid;gap:2px}
+.mini i{width:18px;height:18px;border-radius:3px}
+#msg{height:40px;overflow:hidden;line-height:20px;text-align:center;margin-top:8px;font-size:15px;color:#ffd166}
+#over{overflow:hidden}
+p.help{font-size:13px;line-height:1.5;margin-top:8px;color:#cfe6f2}
+button{background:#ffd166;color:#0e3a53;border:0;border-radius:10px;padding:10px 18px;font-size:16px;font-weight:700}
+#over{position:fixed;inset:0;background:#062030dd;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
+#ghost{position:fixed;pointer-events:none;display:none;z-index:5;opacity:.85}
+#ghost i{position:absolute;border-radius:5px;box-shadow:0 4px 10px #0006}
+.c.goal{outline:3px solid #fff;outline-offset:-3px;animation:blink 1s infinite}
+@keyframes blink{50%{outline-color:#ffd166;filter:brightness(1.25)}}
+#tuto{display:none;background:#ffd166;color:#0e3a53;border-radius:12px;padding:10px;margin-bottom:8px;font-size:15px;line-height:1.4}
+#tuto button{background:#0e3a53;color:#fff;font-size:14px;padding:7px 12px;margin-top:8px}
+header div{display:flex;gap:6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.c i.gone,.party{display:none}}
+body{-webkit-touch-callout:none;overscroll-behavior:none}
+button{padding:9px 13px}
+.c i.gone{position:absolute;inset:0;border-radius:5px;animation:gone .9s both}
+@keyframes gone{0%,45%{filter:brightness(1.9);transform:scale(1.08);opacity:1}100%{transform:scale(0) rotate(40deg);opacity:0}}
+.c.splash{animation:splash .7s}
+@keyframes splash{0%{transform:translateY(-10px) scale(1.25);filter:brightness(1.8)}60%{transform:scale(.9)}100%{transform:none}}
+.c.drain{animation:drain 1s .4s both}
+@keyframes drain{0%{background:#2280b8}100%{background:#e8d29a}}
+#over{animation:show .4s .9s both}
+@keyframes show{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
+.party{position:absolute;top:-40px;font-size:28px;animation:fall 2.8s linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+#pump{display:none;width:100%;margin-top:8px;background:#7fd0f5}
+#pump.sel{outline:3px solid #fff}
+.c.mang{background:#2f8f5b;box-shadow:inset 0 -5px 0 #0004;font-size:17px;padding-bottom:7px}
+.c.mang b{position:absolute;left:0;right:0;bottom:2px;display:flex;justify-content:center;gap:2px}
+.c.mang b i{width:6px;height:6px;border-radius:50%;background:#fff}
+.c.mang b i.used{background:#0006}
+.c.warn.safe::after{border:3px solid #1c7a45}
+.c.rock{background:#8d99a6;box-shadow:inset 0 -5px 0 #0005}
+header button{padding:8px 11px}
+#mode{display:block;width:100%;margin:0 0 8px;background:#145074;color:#fff;font-size:14px;padding:7px}
+#over.win{background:#0b5d3bee}#over.lose{background:#4a0f1ce8}
+#over h2{font-size:28px}
+#tide.hurry{background:#a4243b}
+.off{opacity:.45}
+#bar{display:flex;gap:6px;margin-bottom:8px}
+#bar #tide{flex:1;margin:0}
+#bar #mode{width:auto;margin:0;font-size:18px;padding:4px 10px}
+#pump.urgent{background:#ffd166;animation:pulse .7s infinite alternate}
+@keyframes pulse{to{transform:scale(1.04);box-shadow:0 0 14px #ffd166}}
+#card{position:fixed;inset:0;background:#062030e6;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+#card div.box{background:#fff;color:#0e3a53;border-radius:18px;padding:20px;width:100%;max-width:360px;max-height:100%;overflow:auto;text-align:center;line-height:1.45}
+#card h3{font-size:20px;margin:6px 0}
+#card .big{font-size:52px}
+#card section{text-align:left;margin:12px 0;font-size:15px}
+#card button{margin:8px 4px 0}
+header{position:relative;left:50%;transform:translateX(-50%);width:min(100vw - 24px,420px);align-items:center}
+@media (max-width:350px){h1{font-size:16px}header button{padding:8px 9px}}
+.c.ok{animation:none}
+#tuto{margin-top:8px}
+#tide.wait{background:#ffd166;color:#0e3a53;font-weight:700}
+#stats #levels{background:none;color:inherit;font:inherit;border-radius:8px;padding:10px;margin:-10px}
+#card .lv{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+#card .lv button{margin:0;padding:11px 0}
+#card .lv .now{outline:3px solid #0e3a53}
+#bar{position:relative;left:50%;transform:translateX(-50%);width:min(100vw - 24px,420px)}
+#bar #tide{white-space:nowrap;padding:8px 4px}
+@media (max-width:350px){#bar #tide{font-size:14px}}
+@media (max-height:600px){body{padding-top:6px;padding-bottom:6px}#msg{height:32px;line-height:16px;margin-top:4px;font-size:13px}.tut #msg{height:16px}#tuto{font-size:14px;line-height:1.3;padding:8px}}
+#card .emo,#rate .emo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+#card .emo button,#rate .emo button{margin:0;padding:12px 4px;font-size:14px;line-height:1.25}
+#card .emo span,#rate .emo span{display:block;font-size:38px;line-height:1.2}
+#card .soft{background:none;color:#0e3a53;font-weight:400;text-decoration:underline}
+#card .small{font-size:13px;color:#476577}
+#card textarea,#card input[type=email]{width:100%;font:16px system-ui,sans-serif;color:#0e3a53;border:2px solid #b9cdd8;border-radius:10px;padding:10px;margin-top:12px;resize:none;user-select:text;-webkit-user-select:text}
+#card label{display:flex;gap:10px;align-items:center;text-align:left;font-size:14px;margin-top:12px;min-height:44px}
+#card label input{width:24px;height:24px;flex:none}
+#card details{text-align:left;font-size:13px;margin-top:8px}
+#card summary{padding:8px 0;text-decoration:underline}
+#card button:disabled{opacity:.6}
+.party{pointer-events:none}
+#rate{width:100%;max-width:320px;margin-top:20px}
+#rate .emo button{background:#fff2;color:#fff}
+#rate .small{font-size:13px;margin-top:8px;opacity:.85}
+#card .err{color:#a4243b;font-size:14px;min-height:20px;margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Sauve ton île 🏝️</h1><div><button id="mute" aria-label="Son">🔊</button><button id="music" aria-label="Musique">🎵</button><button id="help" aria-label="Tuto">?</button><button id="new" aria-label="Rejouer le niveau">↻</button></div></header>
+<div id="stats"><span>Score : <b id="score">0</b></span><button id="levels" aria-label="Choisir un niveau">Niveau : <b id="level">1</b> ▾</button><span>Marées : <b id="tides">0</b></span></div>
+<div id="tuto"><div id="tutotext"></div><button id="tutobtn"></button></div>
+<div id="bar"><button id="mode" aria-label="Changer de mode"></button><div id="tide"></div></div>
+<div id="board"></div>
+<div id="msg"></div>
+<div id="tray"></div>
+<button id="pump"></button>
+</main>
+<div id="ghost"></div>
+<div id="card"><div class="box" id="box"></div></div>
+<div id="over"><h2 id="why"></h2><p id="final"></p><button id="again">Rejouer</button><div id="rate"></div></div>
+<script>
+const N=9,V=40,W=-1,R=7,M=8,ROOTS=3;
+const COLORS=['#f4845f','#7cb518','#9d4edd','#ef476f','#f9a620'];
+const SHAPES=['#','##','#|#','###','#|#|#','##|#.','##|.#','#.|##','.#|##','##|##','###|.#.','####','#|#|#|#','###|#..','#|#|##'];
+let S,sel=-1,drag=null,fx={gone:{},back:[],wave:[]},audio,muted=false;
+try{muted=localStorage.getItem('ile-muet')==='1'}catch(e){}
+// Sons et musique synthétisés
+let music=true,quiet=0,beat=0;
+try{music=localStorage.getItem('ile-musique')!=='0'}catch(e){}
+const ctx=()=>{audio=audio||new(window.AudioContext||window.webkitAudioContext)();return audio};
+function note(f,at,d,vol,type='triangle',g=f){
+  const o=audio.createOscillator(),v=audio.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,at);o.frequency.exponentialRampToValueAtTime(g,at+d);
+  v.gain.setValueAtTime(.001,at);v.gain.exponentialRampToValueAtTime(vol,at+.02);v.gain.exponentialRampToValueAtTime(.001,at+d);
+  o.connect(v).connect(audio.destination);o.start(at);o.stop(at+d);
+}
+function water(at){
+  const d=.9,buf=audio.createBuffer(1,audio.sampleRate*d,audio.sampleRate),x=buf.getChannelData(0);
+  for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/x.length)**2;
+  const n=audio.createBufferSource(),f=audio.createBiquadFilter(),v=audio.createGain();
+  n.buffer=buf;f.type='lowpass';f.frequency.setValueAtTime(400,at);f.frequency.linearRampToValueAtTime(1800,at+d/2);f.frequency.linearRampToValueAtTime(300,at+d);
+  v.gain.value=.22;n.connect(f).connect(v).connect(audio.destination);n.start(at);
+}
+function sound(n,delay=0){
+  if(muted)return;
+  try{
+    ctx().resume();const t=audio.currentTime+delay;
+    if(n==='vague')water(t);
+    if(n==='pose')note(320,t,.08,.12,'triangle',200);
+    if(n==='tourne')note(500,t,.05,.1,'triangle',700);
+    if(n==='digue')[520,660,880].forEach((f,i)=>note(f,t+i*.1,.2,.13));
+    if(n==='or')[1047,1319,1568,2093].forEach((f,i)=>note(f,t+i*.07,.25,.09,'sine'));
+    if(n==='gagne'){quiet=t+3;[523,523,523,659,784,659,784].forEach((f,i)=>note(f,t+i*.14,.18,.14,'square'));[523,659,784,1047].forEach(f=>note(f,t+1,1.2,.08))}
+    if(n==='perdu'){quiet=t+3;[392,370,349].forEach((f,i)=>note(f,t+i*.4,.38,.16));note(330,t+1.2,1.3,.18,'triangle',165)}
+  }catch(e){}
+}
+const MELODY=[392,440,523,440,587,523,440,392,330,392,440,392,523,440,392,294],BASS=[131,110,87,98];
+// 0 = début du niveau, 1 = dernière marée ou chrono presque écoulé
+const tension=()=>!S||S.tut||S.over?0:Math.min(1,Math.max(S.tides/goalTides(),storm&&S.time<=8?1:0));
+(function play(){
+  const k=tension();setTimeout(play,290-120*k);
+  if(!music||!audio||audio.state!=='running'||document.hidden)return;
+  const t=audio.currentTime;beat++;
+  if(t<quiet)return;
+  note(MELODY[beat%16]*(k>.75&&beat%32>15?2:1),t,.22,.03,'triangle');
+  if(beat%2===0)note(BASS[(beat/8|0)%4]*(beat%4?1.5:1),t,.3,.06,'sine');
+  if(beat%4===0)note(120,t,.14,.1,'sine',45);
+  if(k>.35&&beat%2)note(3000,t,.04,.012,'square');
+  if(k>.7&&beat%4===2)note(120,t,.12,.08,'sine',45);
+})();
+// Mode tempête : la marée arrive aussi quand le temps est écoulé
+let storm=false;
+try{storm=localStorage.getItem('ile-mode')==='tempete'}catch(e){}
+const limit=()=>Math.max(20,36-S.level);
+function tideText(){
+  const left=3-S.moves%3,wait=S.pump>0&&!S.tut&&stuck();
+  // plus de place : le chrono attend que le joueur pompe, et on le dit
+  $('tide').textContent=wait?(storm?'⏸ Chrono en pause : pompez !':'💧 Plus de place : pompez !'):`🌊 Marée dans ${left} coup${left>1?'s':''}`+(storm?` · ⏱ ${S.time??limit()} s`:'');
+  $('tide').classList.toggle('hurry',storm&&S.time<=5&&!wait);
+  $('tide').classList.toggle('wait',wait);
+}
+setInterval(()=>{
+  if(!storm||!S||S.tut||S.over||!S.moves||document.hidden||stuck()||$('card').style.display==='flex')return;
+  S.time=(S.time??limit())-1;
+  if(S.time>0){if(S.time<=5)sound('tourne');tideText();return}
+  if(drag)stopDrag();
+  sel=-1;S.moves+=3-S.moves%3;S.hand=[piece(),piece(),piece()];$('msg').textContent='⏱ Trop tard : marée et nouvelles pièces !';
+  flood();checkStuck();if(S.over)sound(S.won?'gagne':'perdu',.6);render();
+},1000);
+const $=id=>document.getElementById(id);
+const rc=i=>[i/N|0,i%N];
+const inner=i=>{const[r,c]=rc(i);return r>0&&r<N-1&&c>0&&c<N-1};
+const near=i=>{const[r,c]=rc(i);return[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([a,b])=>a>=0&&b>=0&&a<N&&b<N).map(([a,b])=>a*N+b)};
+// éléments fixes : village, rochers et mangroves
+const fixed=i=>S.g[i]===9||S.g[i]===R||S.g[i]===M;
+// mangrove voisine qui protège cette case (jamais deux : elles sont espacées)
+const guard=i=>near(i).find(j=>S.g[j]===M);
+const wet=i=>near(i).some(j=>S.g[j]===W);
+const cells=p=>p.s.split('|').flatMap((row,r)=>[...row].map((ch,c)=>ch==='#'?[r,c]:null).filter(Boolean));
+const piece=()=>({s:SHAPES[Math.random()*SHAPES.length|0],k:1+(Math.random()*3|0)});
+const fits=(p,r,c)=>cells(p).every(([a,b])=>r+a>=0&&r+a<N&&c+b>=0&&c+b<N&&S.g[(r+a)*N+c+b]===0);
+const rotate=p=>{const cs=cells(p),h=Math.max(...cs.map(q=>q[0]))+1,w=Math.max(...cs.map(q=>q[1]))+1;
+  const m=Array.from({length:w},()=>Array(h).fill('.'));cs.forEach(([r,c])=>m[c][h-1-r]='#');return{s:m.map(x=>x.join('')).join('|'),k:p.k}};
+const anyFit=p=>{for(let t=0;t<4;t++,p=rotate(p))if(S.g.some((_,i)=>fits(p,...rc(i))))return true;return false};
+// Niveaux
+const goalTides=()=>Math.min(12,4+S.level);
+const savedLevel=()=>{try{return +localStorage.getItem('ile-niveau')||1}catch(e){return 1}};
+function plan(){
+  const n=Math.min(7,2+(S.level/2|0)+(S.tides/4|0));
+  const cand=S.g.map((v,i)=>i).filter(i=>inner(i)&&S.g[i]!==W&&S.g[i]!==R&&S.g[i]!==M&&wet(i));
+  S.warn=[];
+  while(cand.length&&S.warn.length<n)S.warn.push(cand.splice(Math.random()*cand.length|0,1)[0]);
+}
+const NEWS=[
+  {lvl:4,icon:'🪨',title:'Les rochers',text:'Ils ne bougent pas et la mer ne les détruit pas. Ils comptent dans les lignes : servez-vous-en pour former vos digues.'},
+  {lvl:7,icon:'💧',title:'La pompe',text:'Touchez le bouton Pompe, puis une zone inondée : un carré de 3×3 s\'assèche. Vous en avez une par niveau, et chaque ligne en donne une autre (3 au maximum).'},
+  {lvl:10,icon:'🌳',title:'Les mangroves',text:'Une mangrove protège les cases juste à côté d\'elle : un cadre vert les signale, inutile d\'y poser un bloc. Elle arrête 3 vagues (ses 3 points blancs), puis disparaît. Elle compte dans les lignes, et une digue qui passe par elle lui rend ses 3 points.'}];
+const seen={};
+const wasSeen=n=>{try{return seen[n]||!!localStorage.getItem('ile-vu-'+n)}catch(e){return seen[n]}};
+const markSeen=n=>{seen[n]=true;try{localStorage.setItem('ile-vu-'+n,'1')}catch(e){}};
+function openCard(html,buttons){
+  if(drag)stopDrag();
+  const box=$('box');box.innerHTML=html;
+  for(const[label,action]of buttons){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{$('card').style.display='none';action?.()};box.appendChild(b)}
+  $('card').style.display='flex';
+}
+// à l'arrivée sur un niveau : un écran par nouveauté pas encore vue
+function announce(){
+  const n=NEWS.find(x=>S.level>=x.lvl&&!wasSeen(x.lvl)&&(x.lvl!==10||S.g.includes(M)));
+  if(n)openCard(`<div class="big">${n.icon}</div><h3>Nouveau : ${n.title.toLowerCase()}</h3><p>${n.text}</p>`,[['Compris',()=>{markSeen(n.lvl);announce()}]]);
+}
+// bouton « ? » : rappel des règles débloquées
+function recap(){
+  const reached=Math.max(S.level||1,savedLevel());
+  const rules=[['🌊 Le but','Une ligne ou colonne pleine forme une digue, qui disparaît et repousse la mer (double effet avec 4 blocs de même couleur). La marée monte tous les 3 coups : posez des blocs sur les pointillés et gardez le village au sec. Touchez une pièce pour la tourner.'],
+    ['🌤️ ⛈️ Les modes','Calme : sans chrono. Tempête : si le temps est écoulé, la marée arrive et vos pièces changent ; score ×2.'],
+    ...NEWS.filter(x=>reached>=x.lvl).map(x=>[x.icon+' '+x.title,x.text])];
+  openCard('<h3>Rappel</h3>'+rules.map(([t,d])=>`<section><b>${t}</b><br>${d}</section>`).join(''),[['Choisir un niveau',chooseLevel],['Revoir le tuto',()=>tutorial(1)],['💬 Donner mon avis',()=>opinion()],['Fermer']]);
+}
+// Avis du testeur : 3 questions à toucher, un mot libre, puis l'inscription au test Android.
+// RECEPTION : adresse du script reception/Code.gs. L'envoi n'est actif que sur l'adresse publique du jeu ;
+// ailleurs, comme sur la page claude.ai qui bloque les envois, c'est une maquette et rien ne part.
+const RECEPTION='https://script.google.com/macros/s/AKfycbwawyz6VbC81qAe4LxGuHQ2B5w0ntz17y1CChhjfV2sAQGLkvH6_zpfpDevriKwMIC5/exec';
+const LIVE=location.hostname.endsWith('.github.io');
+// VERSION part avec chaque avis, au début du mot : à changer à chaque nouvelle version
+const VERSION='v0.4';
+const ASK_AFTER=3;
+const QUESTIONS=[
+  ['Alors, ce jeu ?',['😴','Bof'],['🙂','Sympa'],['🤩','J\'adore']],
+  ['La difficulté ?',['🥱','Trop facile'],['👌','Bien'],['🥵','Trop dur']],
+  ['Vous y rejoueriez ?',['👎','Non'],['🤔','Peut-être'],['👍','Oui']]];
+let ends=0,asked=false,rated=false;
+try{rated=!!localStorage.getItem('ile-avis1');ends=+localStorage.getItem('ile-parties')||0;asked=!!localStorage.getItem('ile-avis')}catch(e){}
+// text/plain évite une requête préalable que le script Google ne sait pas traiter
+const send=async data=>{
+  const r=await fetch(RECEPTION,{...(data&&{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)}),signal:AbortSignal.timeout?.(15000)});
+  const d=await r.json();if(!d.ok)throw 0;return d;
+};
+const reached=()=>Math.max(S.level||1,savedLevel());
+// Fin de la première partie : un seul emoji, sur l'écran de fin, pour entendre aussi ceux qui arrêtent là.
+// Le script n'accepte que des avis à 3 réponses : les deux autres sont neutres et le mot le signale.
+function markRated(){rated=true;try{localStorage.setItem('ile-avis1','1')}catch(e){}}
+function rateFirst(){
+  const zone=$('rate');
+  if(!S.over||rated){if(!S.over)zone.innerHTML='';return}
+  zone.innerHTML=`<p>${QUESTIONS[0][0]}</p><div class="emo"></div><p class="small">${LIVE?'Un toucher suffit, envoyé sans votre nom.':'Maquette : rien n\'est envoyé.'}</p>`;
+  const row=zone.querySelector('.emo'),info=zone.querySelector('.small');
+  for(const[icon,label]of QUESTIONS[0].slice(1)){
+    const b=document.createElement('button');b.innerHTML=`<span>${icon}</span>${label}`;
+    b.onclick=async()=>{
+      row.querySelectorAll('button').forEach(x=>x.disabled=true);
+      try{
+        if(LIVE){info.textContent='Envoi…';await send({type:'avis',choix:[label,'Bien','Peut-être'],niveau:reached(),mot:`[${VERSION} · 1re partie] Seul « Le jeu » est une réponse`})}
+        markRated();if(row.isConnected)zone.innerHTML=`<p>${icon} Merci !</p>`;
+      }catch(e){row.querySelectorAll('button').forEach(x=>x.disabled=false);info.textContent='L\'envoi n\'a pas marché. Réessayez.'}
+    };
+    row.appendChild(b);
+  }
+}
+function opinion(done){
+  asked=true;try{localStorage.setItem('ile-avis','1')}catch(e){}
+  const picks=[],box=$('box');
+  // nom et contact du responsable : sans eux, on ne demande aucune adresse
+  const owner=LIVE?send().then(d=>d.reglages,()=>null):Promise.resolve({nom:'[votre nom]',contact:'[votre adresse de contact]'});
+  const soft=()=>box.lastChild.classList.add('soft');
+  // le premier bouton envoie, puis passe à la suite ; en cas d'échec on peut réessayer ou passer
+  const sending=(read,next)=>{
+    const go=box.querySelector(':scope>button'),err=box.querySelector('.err'),label=go.textContent;
+    go.onclick=async()=>{
+      const data=read(err);if(!data)return;
+      if(LIVE){
+        go.disabled=true;go.textContent='Envoi…';err.textContent='';
+        try{await send(data)}catch(e){if(go.isConnected){go.disabled=false;go.textContent=label;err.textContent='L\'envoi n\'a pas marché. Réessayez.'}return}
+        if(!go.isConnected||$('card').style.display==='none')return;
+      }
+      next();
+    };
+  };
+  const question=()=>{
+    const[title,...choices]=QUESTIONS[picks.length];
+    openCard(`<p class="small">${picks.length+1} / ${QUESTIONS.length}</p><h3>${title}</h3><div class="emo"></div>`,[['Plus tard',done]]);soft();
+    for(const c of choices){
+      const b=document.createElement('button');b.innerHTML=`<span>${c[0]}</span>${c[1]}`;
+      b.onclick=()=>{sound('pose');picks.push(c);picks.length<QUESTIONS.length?question():word()};
+      box.querySelector('.emo').appendChild(b);
+    }
+  };
+  const word=()=>{
+    openCard(`<div class="big">${picks.map(p=>p[0]).join(' ')}</div><h3>Merci ! Un mot à ajouter\u00a0?</h3><p class="small">Facultatif. Votre avis part sans votre nom, avec le niveau atteint.</p><textarea rows="3" maxlength="480" aria-label="Votre message"></textarea><p class="err" role="alert"></p>`,[['Envoyer mon avis'],['Ne pas envoyer',done]]);soft();
+    const text=box.querySelector('textarea');
+    sending(()=>({type:'avis',choix:picks.map(p=>p[1]),niveau:reached(),mot:`[${VERSION}] ${text.value}`}),invite);
+  };
+  const invite=async()=>{
+    const who=await owner;if(!who)return end(false);
+    openCard(`<div class="big">📱</div><h3>Envie de tester la version Android ?</h3><p>Dès fin janvier, gratuitement. Il suffit de rester inscrit 14 jours et de jouer un peu.</p>
+      <input type="email" maxlength="254" placeholder="Votre adresse Google" aria-label="Votre adresse Google" autocomplete="email">
+      <label><input type="checkbox"><span>J'ai 18 ans ou plus et j'accepte que mon adresse serve à ce test.</span></label>
+      <details><summary>Que devient mon adresse ?</summary>Elle sert seulement à vous inscrire au test et à vous écrire à ce sujet. Elle est vue par <b class="nom"></b>, créateur du jeu, et par Google, qui peut la traiter hors d'Europe (<a href="https://policies.google.com/privacy/frameworks?hl=fr" target="_blank" rel="noopener">garanties</a>). Elle est effacée au plus tard le 30 avril 2027. Vous pouvez changer d'avis, la consulter, la corriger, la récupérer ou la faire effacer en écrivant à <b class="contact"></b>, ou vous plaindre à l'<a href="https://www.autoriteprotectiondonnees.be/citoyen/agir/introduire-une-plainte" target="_blank" rel="noopener">Autorité de protection des données</a>.</details>
+      ${LIVE?'':'<p class="small">Maquette : mettez une fausse adresse, rien n\'est envoyé.</p>'}<p class="err" role="alert"></p>`,[['Je participe'],['Non merci',()=>end(false)]]);
+    soft();
+    box.querySelector('.nom').textContent=who.nom;box.querySelector('.contact').textContent=who.contact;
+    const mail=box.querySelector('input[type=email]'),ok=box.querySelector('input[type=checkbox]');
+    sending(err=>{
+      err.textContent=!/^\S+@\S+\.\S+$/.test(mail.value.trim())?'Vérifiez votre adresse.':!ok.checked?'Cochez la case pour participer.':'';
+      return err.textContent?null:{type:'inscription',adresse:mail.value.trim(),accord:true};
+    },()=>end(true));
+  };
+  const end=joined=>openCard(`<div class="big">${joined?'🎉':'🏝️'}</div><h3>${joined?'À bientôt sur Android !':'Merci pour votre avis !'}</h3><p class="small">${LIVE?(joined?'Vous recevrez un e-mail à l\'ouverture du test.':''):'Maquette : rien n\'a été envoyé ni gardé.'}</p>`,[['Continuer à jouer',done]]);
+  question();
+}
+// choix d'un niveau déjà atteint ; la progression n'est jamais perdue
+function chooseLevel(){
+  const max=Math.max(S.level||1,savedLevel());
+  openCard('<h3>Choisir un niveau</h3><div class="lv"></div>',[['Fermer']]);
+  for(let n=1;n<=max;n++){
+    const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-label','Niveau '+n);if(n===S.level)b.className='now';
+    b.onclick=()=>{$('card').style.display='none';confirmLoss(`Aller au niveau ${n} ?`,'Y aller',()=>start(null,n))};
+    $('box').querySelector('.lv').appendChild(b);
+  }
+}
+// S.m : vagues que chaque mangrove peut encore arrêter
+function plantMangroves(){
+  S.m={};
+  const coast=S.g.map((v,i)=>i).filter(i=>{const[r,c]=rc(i),e=[r,c].filter(x=>x===1||x===N-2).length;return S.g[i]===0&&e===1});
+  const apart=i=>Object.keys(S.m).every(j=>Math.abs(rc(i)[0]-rc(+j)[0])+Math.abs(rc(i)[1]-rc(+j)[1])>2);
+  while(coast.length&&Object.keys(S.m).length<2){
+    const i=coast.splice(Math.random()*coast.length|0,1)[0];
+    if(apart(i)){S.g[i]=M;S.m[i]=ROOTS}
+  }
+}
+function start(saved,level){
+  if(saved&&saved.g&&saved.level){
+    S=saved;
+    // partie commencée avant l'arrivée des mangroves : on en plante, sauf si cela bloque le joueur
+    if(S.level>=10&&!S.m&&!S.over){
+      const g=[...S.g];plantMangroves();
+      if(stuck())S.g=g,S.m={};
+      S.warn=S.warn.filter(i=>S.g[i]!==M);
+    }
+  }else{
+    S={g:Array.from({length:81},(_,i)=>inner(i)?0:W),score:0,tides:0,moves:0,warn:[],hand:[piece(),piece(),piece()],over:'',level:level||savedLevel()};
+    S.g[V]=9;
+    const L=S.level,nb=L<4?0:Math.min(6,2+((L-4)/3|0));
+    const free=S.g.map((v,i)=>i).filter(i=>inner(i)&&i!==V&&!near(V).includes(i));
+    for(let n=0;n<nb;n++)S.g[free.splice(Math.random()*free.length|0,1)[0]]=R;
+    if(L>=10)plantMangroves();
+    S.pump=L>=7?1:0;plan();
+  }
+  sel=-1;$('msg').textContent='';render();
+  announce();
+}
+
+// Mini tuto en 3 étapes
+function tutorial(step){
+  const at=(r,c)=>r*N+c;
+  S={g:Array.from({length:81},(_,i)=>inner(i)?0:W),score:0,tides:0,moves:0,warn:[],hand:[null,null,null],over:'',tut:step,goal:[]};
+  S.g[V]=9;
+  if(step===1){
+    [1,2,3,4].forEach(c=>S.g[at(2,c)]=2);
+    [2,3,4].forEach(c=>S.g[at(1,c)]=W);
+    S.hand[1]={s:'###',k:1};S.goal=[at(2,5),at(2,6),at(2,7)];
+  }
+  if(step===2){
+    S.moves=2;S.hand[1]={s:'#|#',k:3};
+    S.goal=[at(4,1),at(5,1)];S.warn=[...S.goal];
+  }
+  sel=-1;$('msg').textContent='';render();
+}
+function endTuto(){try{localStorage.setItem('ile-tuto','1')}catch(e){}start(loadGame())}
+// Partie en cours : gardée si la page est fermée ou rechargée, ou pendant le tuto
+function saveGame(){if(!S||S.tut)return;try{S.over?localStorage.removeItem('ile-partie'):localStorage.setItem('ile-partie',JSON.stringify(S))}catch(e){}}
+function loadGame(){try{const d=JSON.parse(localStorage.getItem('ile-partie'));return d&&d.g?.length===81&&d.hand?.length===3&&!d.over?d:null}catch(e){return null}}
+// demande confirmation avant d'effacer une partie commencée
+function confirmLoss(title,label,action){
+  if(!S.moves||S.over)return action();
+  openCard(`<h3>${title}</h3><p>Votre partie en cours sera perdue.</p>`,[[label,action],['Continuer ma partie']]);
+}
+
+function lines(){
+  const out=[];
+  for(let k=1;k<N-1;k++){
+    const row=[],col=[];
+    for(let j=1;j<N-1;j++){row.push(k*N+j);col.push(j*N+k)}
+    for(const l of[row,col]){
+      const dry=l.filter(i=>S.g[i]!==W);
+      if(dry.every(i=>S.g[i]>0)&&dry.filter(i=>!fixed(i)).length>=3)out.push(l);
+    }
+  }
+  return out;
+}
+function place(h,r,c){
+  const p=S.hand[h];
+  if(!p||S.over||S.lock||!fits(p,r,c))return false;
+  if(S.tut&&!cells(p).every(([a,b])=>S.goal.includes((r+a)*N+c+b))){$('msg').textContent='Posez la pièce sur les cases qui clignotent.';return false}
+  for(const[a,b]of cells(p))S.g[(r+a)*N+c+b]=p.k;
+  S.score+=cells(p).length*10;S.hand[h]=null;$('msg').textContent='';sound('pose');
+  const full=lines();
+  if(full.length){
+    const all=[...new Set(full.flat())];
+    const gold=full.filter(l=>[1,2,3].some(k=>l.filter(i=>S.g[i]===k).length>=4)).length;
+    all.forEach(i=>{if(S.g[i]>0&&!fixed(i)){fx.gone[i]=S.g[i];S.g[i]=0}});
+    sound('digue');
+    const dist=i=>Math.min(...all.map(j=>Math.abs(rc(i)[0]-rc(j)[0])+Math.abs(rc(i)[1]-rc(j)[1])));
+    const back=S.g.map((v,i)=>i).filter(i=>inner(i)&&S.g[i]===W).sort((a,b)=>dist(a)-dist(b)).slice(0,5*(full.length+gold));
+    back.forEach(i=>{S.g[i]=0;fx.back.push(i)});
+    S.score+=100*full.length*full.length+150*gold;
+    if(S.level>=7&&!S.tut)S.pump=Math.min(3,S.pump+full.length);
+    S.warn=S.warn.filter(i=>S.g[i]!==W&&wet(i));
+    $('msg').textContent=gold?'✨ Digue d\'une couleur : double effet !':full.length>1?'Double digue ! La mer recule.':'Digue ! La mer recule.';
+    const grown=all.filter(i=>S.g[i]===M&&S.m[i]<ROOTS);
+    if(grown.length){grown.forEach(i=>S.m[i]=ROOTS);$('msg').textContent+=' La mangrove repousse 🌳'}
+    if(gold)sound('or',.35);
+  }
+  if(S.hand.every(x=>!x))S.hand=[piece(),piece(),piece()];
+  if(++S.moves%3===0)flood();
+  checkStuck();
+  if(S.tut){S.goal=[];S.lock=true;S.wait=true;$('msg').textContent=''}
+  else if(S.over)sound(S.won?'gagne':'perdu',.6);
+  sel=-1;render();return true;
+}
+const stuck=()=>!S.over&&!S.hand.some(x=>x&&anyFit(x));
+function checkStuck(){
+  if(S.over||S.hand.some(x=>x&&anyFit(x)))return;
+  if(S.pump>0&&S.g.some((v,i)=>inner(i)&&v===W))$('msg').textContent='Plus de place : utilisez la pompe !';
+  else S.over='Plus de place pour vos pièces';
+}
+function pump(i){
+  const[r,c]=rc(i);
+  const zone=S.g.map((v,j)=>j).filter(j=>inner(j)&&S.g[j]===W&&Math.abs(rc(j)[0]-r)<2&&Math.abs(rc(j)[1]-c)<2);
+  if(!zone.length){$('msg').textContent='Touchez une case inondée de l\'île.';return}
+  zone.forEach(j=>{S.g[j]=0;fx.back.push(j)});
+  S.pump--;sel=-1;S.warn=S.warn.filter(wet);$('msg').textContent='';sound('digue');
+  checkStuck();if(S.over)sound('perdu',.6);render();
+}
+function flood(){
+  const aimed=S.warn.filter(i=>S.g[i]!==W&&wet(i));
+  // chaque mangrove protège ses voisines et perd un point par marée arrêtée
+  const hit=aimed.filter(i=>guard(i)===undefined),used=[...new Set(aimed.map(guard).filter(i=>i!==undefined))];
+  let fallen=false;
+  for(const i of used)if(--S.m[i]<=0){delete S.m[i];S.g[i]=0;fallen=true}
+  if(fallen)$('msg').textContent='🌳 Une mangrove a arrêté sa dernière vague.';
+  else if(used.length&&!$('msg').textContent)$('msg').textContent='🌳 La mangrove a arrêté la vague !';
+  fx.wave=[...hit,...used];sound('vague',.2);S.time=limit();
+  for(const i of hit){
+    if(S.g[i]===9){S.g[i]=W;S.over='Le village est sous l\'eau'}
+    else S.g[i]=S.g[i]>0?0:W;
+  }
+  S.tides++;S.score+=20;
+  if(!S.over&&S.tides>=goalTides()){
+    const dry=S.g.filter((v,i)=>inner(i)&&v!==W).length/49;
+    S.won=dry>=.75?3:dry>=.55?2:1;S.over='Île sauvée ! '+'⭐'.repeat(S.won);
+    if(storm){S.score*=2;S.over='⛈️ '+S.over}
+    try{localStorage.setItem('ile-niveau',Math.max(savedLevel(),S.level+1))}catch(e){}
+  }
+  plan();
+}
+function render(){
+  const b=$('board');b.innerHTML='';
+  S.g.forEach((v,i)=>{
+    const d=document.createElement('div');d.className='c';d.dataset.i=i;
+    if(v===W)d.classList.add('w');
+    if(v===R){d.classList.add('rock');d.textContent='🪨'}
+    else if(v===M){
+      d.classList.add('mang');d.textContent='🌳';
+      const p=document.createElement('b');for(let n=0;n<ROOTS;n++){const e=document.createElement('i');if(n>=S.m[i])e.className='used';p.appendChild(e)}d.appendChild(p);
+    }
+    else if(v>0&&v<9){d.classList.add('b');d.style.background=COLORS[v-1]}
+    if(i===V)d.textContent='🏠';
+    if(S.warn.includes(i)){d.classList.add('warn');if(guard(i)!==undefined)d.classList.add('safe')}
+    if(sel===-2&&v===W&&inner(i))d.classList.add('goal');
+    if(S.goal?.includes(i))d.classList.add('goal');
+    if(fx.gone[i]){const x=document.createElement('i');x.className='gone';x.style.background=COLORS[fx.gone[i]-1];d.appendChild(x)}
+    if(fx.back.includes(i))d.classList.add('drain');
+    if(fx.wave.includes(i))d.classList.add('splash');
+    b.appendChild(d);
+  });
+  const t=$('tray');t.innerHTML='';
+  S.hand.forEach((p,h)=>{
+    const s=document.createElement('div');s.className='slot';s.dataset.h=h;
+    if(p){
+      const cs=cells(p),w=Math.max(...cs.map(x=>x[1]))+1;
+      const m=document.createElement('div');m.className='mini';m.style.gridTemplateColumns=`repeat(${w},18px)`;
+      for(const[a,c]of cs){const e=document.createElement('i');e.style.cssText=`grid-row:${a+1};grid-column:${c+1};background:${COLORS[p.k-1]}`;m.appendChild(e)}
+      s.appendChild(m);
+      if(!anyFit(p))s.classList.add('no');
+      if(h===sel)s.classList.add('sel');
+    }
+    t.appendChild(s);
+  });
+  tideText();
+  $('mode').style.display=S.tut?'none':'block';
+  $('mode').textContent=storm?'⛈️':'🌤️';
+  $('over').className=S.won?'win':'lose';
+  $('tuto').style.display=S.tut?'block':'none';$('bar').style.display=S.tut?'none':'flex';
+  if(S.tut){
+    $('tutotext').textContent=[
+      '1/4 · Glissez la pièce sur les cases qui clignotent. Une ligne ou une colonne pleine forme une digue et repousse la mer.',
+      '2/4 · Les pointillés rouges annoncent la prochaine vague. Posez vos blocs dessus pour protéger le sable.',
+      '3/4 · La marée monte tous les 3 coups. Gardez le village 🏠 au sec jusqu\'à la dernière marée du niveau. Touchez une pièce pour la tourner.',
+      '4/4 · 🌤️ Mode calme : sans chrono. ⛈️ Mode tempête : si le temps est écoulé, la marée arrive et vos pièces changent ; score ×2. En haut : son, musique, tuto (?) et recommencer (↻).'][S.tut-1];
+    $('tutobtn').textContent=S.tut===4?'Jouer':S.tut>=3?'Suivant':'Passer le tuto';
+    if(S.wait){
+      $('tutotext').textContent=S.tut===1?'Ligne complète ! Ses blocs forment une digue puis disparaissent : la place se libère pour de nouvelles pièces, la mer recule et vous gagnez des points. Cela marche aussi avec une colonne. Avec 4 blocs de même couleur, l\'effet est doublé !':'La vague a cassé les blocs posés sur les pointillés, mais le sable dessous est sauvé.';
+      $('tutobtn').textContent='Suivant';
+    }
+  }
+  fx={gone:{},back:[],wave:[]};saveGame();
+  $('stats').style.display=S.tut?'none':'flex';document.body.classList.toggle('tut',!!S.tut);
+  const pb=$('pump');pb.style.display=S.level>=7&&!S.tut?'block':'none';
+  pb.textContent=sel===-2?'💧 Touchez la zone à assécher':`💧 Pompe (${S.pump||0})`;
+  pb.classList.toggle('sel',sel===-2);
+  const need=S.pump>0&&stuck();pb.classList.toggle('urgent',need);
+  if(need&&sel!==-2)$('msg').textContent='Plus de place ! Touchez la pompe, puis une zone inondée.';pb.disabled=!S.pump;pb.style.opacity=S.pump?1:.45;
+  $('score').textContent=S.score;$('level').textContent=S.level||1;
+  $('tides').textContent=S.tut?'-':S.tides+' / '+goalTides();
+$('over').style.display=S.over?'flex':'none';
+  $('why').textContent=S.over;
+  $('final').textContent=`Niveau ${S.level} · Score : ${S.score}`;
+  $('again').textContent=S.won?'Niveau suivant':'Réessayer';
+  rateFirst();
+  document.querySelectorAll('.party').forEach(e=>e.remove());
+  if(S.won)for(let i=0;i<18;i++){const e=document.createElement('span');e.className='party';e.textContent=['🎉','⭐','🐚','🌴'][i%4];e.style.cssText=`left:${Math.random()*92}%;animation-delay:${.9+Math.random()*2}s`;$('over').appendChild(e)}
+}
+// Glisser-déposer : la pièce suit le doigt et s'aimante à la grille
+const size=p=>{const cs=cells(p);return[Math.max(...cs.map(q=>q[0]))+1,Math.max(...cs.map(q=>q[1]))+1]};
+const geo=()=>{const k=$('board').children;const a=k[0].getBoundingClientRect(),b=k[1].getBoundingClientRect();return{x:a.left,y:a.top,w:a.width,step:b.left-a.left}};
+function corner(p,e){
+  const g=geo(),[h,w]=size(p);
+  const up=e.pointerType==='mouse'?0:h*g.step/2+45;
+  return[e.clientX-w*g.step/2,e.clientY-up-h*g.step/2];
+}
+function snap(p,left,top){
+  const g=geo(),r=(top-g.y)/g.step,c=(left-g.x)/g.step;
+  let best=null,d=0.9;
+  for(let a=Math.round(r)-1;a<=Math.round(r)+1;a++)for(let b=Math.round(c)-1;b<=Math.round(c)+1;b++){
+    const q=Math.hypot(a-r,b-c);
+    if(q<d&&fits(p,a,b)){d=q;best=[a,b]}
+  }
+  return best;
+}
+function clearPreview(){
+  document.querySelectorAll('.c.ok').forEach(e=>{e.classList.remove('ok');e.style.background='';e.style.opacity=''});
+}
+function preview(p,o){
+  clearPreview();if(!o)return;
+  for(const[a,b]of cells(p)){const e=$('board').children[(o[0]+a)*N+o[1]+b];e.classList.add('ok');e.style.background=COLORS[p.k-1];e.style.opacity=.55}
+}
+function showGhost(p){
+  const g=geo(),gh=$('ghost');gh.innerHTML='';gh.style.display='block';
+  for(const[a,b]of cells(p)){const i=document.createElement('i');i.style.cssText=`left:${b*g.step}px;top:${a*g.step}px;width:${g.w}px;height:${g.w}px;background:${COLORS[p.k-1]}`;gh.appendChild(i)}
+}
+function stopDrag(){drag=null;$('ghost').style.display='none';clearPreview()}
+$('tray').addEventListener('pointerdown',e=>{
+  const s=e.target.closest('.slot');if(!s||!S.hand[s.dataset.h]||S.lock||S.over)return;
+  if(drag)stopDrag();
+  e.preventDefault();
+  try{$('tray').setPointerCapture(e.pointerId)}catch(x){}
+  drag={id:e.pointerId,h:+s.dataset.h,x:e.clientX,y:e.clientY,moved:false};
+});
+addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const p=S.hand[drag.h];
+  if(!drag.moved){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;drag.moved=true;showGhost(p)}
+  const[x,y]=corner(p,e);
+  $('ghost').style.left=x+'px';$('ghost').style.top=y+'px';
+  preview(p,snap(p,x,y));
+});
+addEventListener('pointerup',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const{h,moved}=drag,p=S.hand[h];
+  const o=moved?snap(p,...corner(p,e)):null;
+  stopDrag();
+  if(!moved){if(!S.tut){S.hand[h]=rotate(p);sel=h;sound('tourne');$('msg').textContent=''}render();return}
+  if(!o||!place(h,...o))render();
+});
+addEventListener('pointercancel',()=>{if(drag){stopDrag();render()}});
+addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
+document.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
+$('pump').onclick=()=>{if(S.pump&&!S.over){sel=sel===-2?-1:-2;render()}};
+$('board').addEventListener('click',e=>{
+  if(sel===-2){const t=e.target.closest('.c');if(t)pump(+t.dataset.i);return}
+  const p=S.hand[sel];if(sel<0||!p)return;
+  const el=e.target.closest('.c');if(!el)return;
+  const[r,c]=rc(+el.dataset.i),[h,w]=size(p);
+  const g=geo(),o=snap(p,g.x+(c-(w-1>>1))*g.step,g.y+(r-(h-1>>1))*g.step);
+  if(!o||!place(sel,...o))$('msg').textContent=S.tut?'Posez la pièce sur les cases qui clignotent.':'La pièce ne rentre pas ici.';
+});
+$('help').onclick=recap;$('levels').onclick=chooseLevel;
+$('tutobtn').onclick=()=>S.wait||(S.tut>=3&&S.tut<4)?tutorial(S.tut+1):endTuto();
+const muteLabel=()=>$('mute').textContent=muted?'🔇':'🔊';
+$('mute').onclick=()=>{muted=!muted;muteLabel();try{localStorage.setItem('ile-muet',muted?'1':'0')}catch(e){}};
+muteLabel();
+const musicLabel=()=>$('music').classList.toggle('off',!music);
+$('music').onclick=()=>{music=!music;musicLabel();try{ctx().resume();localStorage.setItem('ile-musique',music?'1':'0')}catch(e){}};
+musicLabel();
+$('mode').onclick=()=>confirmLoss(storm?'Passer en mode calme ?':'Passer en mode tempête ?','Changer de mode',()=>{storm=!storm;try{localStorage.setItem('ile-mode',storm?'tempete':'calme')}catch(e){}start(null,S.level);$('msg').textContent=storm?'⛈️ Mode tempête : chrono et score ×2.':'🌤️ Mode calme : sans chrono.'});
+addEventListener('pointerup',()=>{try{ctx().resume()}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame();if(audio)document.hidden?audio.suspend():audio.resume()});
+$('new').onclick=()=>S.tut?endTuto():confirmLoss('Recommencer le niveau ?','Recommencer',()=>start(null,S.level));
+$('again').onclick=()=>{
+  markRated();
+  const next=()=>start(null,S.won?S.level+1:S.level);
+  ends++;try{localStorage.setItem('ile-parties',ends)}catch(e){}
+  ends>=ASK_AFTER&&!asked?opinion(next):next();
+};
+function boot(d){let seen;try{seen=localStorage.getItem('ile-tuto')}catch(e){}if(d&&d.g&&!d.tut)start(d);else if(seen)start(loadGame());else tutorial(1)}
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+</script>
+</body>
+</html>
