@@ -625,10 +625,12 @@ function recap(){
 // ailleurs, comme sur la page claude.ai qui bloque les envois, c'est une maquette et rien ne part.
 const RECEPTION='https://script.google.com/macros/s/AKfycbyWcf3SyW2RDP9fQJFhEFZYvHg9EVTjVU02bZr4CUhh5m_bHmxBVV2Si0IoToPfBYo/exec';
 const LIVE=location.hostname.endsWith('.github.io');
+// APPLI : dans l'appli Android, qui sert le jeu sous la même adresse (dossier android/)
+const APPLI=!!window.Appli;
 // VERSION part avec chaque avis, au début du mot : à changer à chaque nouvelle version
-const VERSION='v0.8';
+const VERSION='v0.9';
 // REPERE : heure de la mise à jour, affichée sous le titre hors de l'adresse publique ; à changer à chaque envoi sur la page privée
-const REPERE='31/12, 11:26';
+const REPERE='31/12, 18:10';
 const ASK_AFTER=3;
 const QUESTIONS=[
   ['Alors, ce jeu ?',['😴','Bof'],['🙂','Sympa'],['🤩','J\'adore']],
@@ -719,7 +721,7 @@ function rateFirst(){
     b.onclick=async()=>{
       row.querySelectorAll('button').forEach(x=>x.disabled=true);
       try{
-        if(LIVE){info.textContent='Envoi…';await send({type:'avis',choix:[label,'Bien','Peut-être'],niveau:reached(),mot:`[${VERSION} · 1re partie] Seul « Le jeu » est une réponse`})}
+        if(LIVE){info.textContent='Envoi…';await send({type:'avis',choix:[label,'Bien','Peut-être'],niveau:reached(),mot:`[${VERSION}${APPLI?' appli':''} · 1re partie] Seul « Le jeu » est une réponse`})}
         markRated();if(row.isConnected)zone.innerHTML=`<p>${icon} Merci !</p>`;
       }catch(e){row.querySelectorAll('button').forEach(x=>x.disabled=false);info.textContent='L\'envoi n\'a pas marché. Réessayez.'}
     };
@@ -730,7 +732,7 @@ function opinion(done){
   asked=true;try{store.setItem('ile-avis','1')}catch(e){}
   const picks=[],box=$('box');
   // nom et contact du responsable : sans eux, on ne demande aucune adresse
-  const owner=LIVE?send().then(d=>d.reglages,()=>null):Promise.resolve({nom:'[votre nom]',contact:'[votre adresse de contact]'});
+  const owner=APPLI?null:LIVE?send().then(d=>d.reglages,()=>null):Promise.resolve({nom:'[votre nom]',contact:'[votre adresse de contact]'});
   const soft=()=>box.lastChild.classList.add('soft');
   // le premier bouton envoie, puis passe à la suite ; en cas d'échec on peut réessayer ou passer
   const sending=(read,next)=>{
@@ -757,9 +759,11 @@ function opinion(done){
   const word=()=>{
     openCard(`<div class="big">${picks.map(p=>p[0]).join(' ')}</div><h3>Merci ! Un mot à ajouter\u00a0?</h3><p class="small">Facultatif. Votre avis part sans votre nom, avec le niveau atteint.</p><textarea rows="3" maxlength="480" aria-label="Votre message"></textarea><p class="err" role="alert"></p>`,[['Envoyer mon avis'],['Ne pas envoyer',done]]);soft();
     const text=box.querySelector('textarea');
-    sending(()=>({type:'avis',choix:picks.map(p=>p[1]),niveau:reached(),mot:`[${VERSION}] ${text.value}`}),invite);
+    sending(()=>({type:'avis',choix:picks.map(p=>p[1]),niveau:reached(),mot:`[${VERSION}${APPLI?' appli':''}] ${text.value}`}),invite);
   };
   const invite=async()=>{
+    // dans l'appli Android, le joueur teste déjà la version Android
+    if(APPLI)return end(false);
     const who=await owner;if(!who)return end(false);
     openCard(`<div class="big">📱</div><h3>Envie de tester la version Android ?</h3><p>Dès fin janvier, gratuitement. Il suffit de rester inscrit 14 jours et de jouer un peu.</p>
       <input type="email" maxlength="254" placeholder="Votre adresse Google" aria-label="Votre adresse Google" autocomplete="email">
@@ -871,7 +875,7 @@ const raftText=()=>{
 };
 // humeur du voisin sur son radeau, montrée par une bulle plutôt que par du texte
 const mood=()=>S.over?(S.won?'❤️':'😢'):cut()||dark()&&S.tides>=goalTides()?'😟':homes().some(i=>S.warn.includes(i))?'😱':Object.keys(fx.gone).length?'👏':rescue()&&PATH().some(i=>S.warn.includes(i)&&!S.g[i]&&guard(i)===undefined)?'😮':S.tides>=goalTides()-1?'👋':'';
-const face1=who=>`<svg viewBox="-24 -34 48 48" aria-hidden="true">${who==='cat'?cat(0,14,.85):at(0,45,.88,head(PEOPLE[who],'joie'))}</svg>`;
+const face1=who=>`<svg viewBox="-24 -34 48 48" aria-hidden="true">${who==='cat'?cat(-4,9,.82):at(0,45,.88,head(PEOPLE[who],'joie'))}</svg>`;
 const SCENES=[
   {after:0,text:'La mer a emporté le village. Il ne reste que la maison de Nina.',
     art:()=>sky('#3b4a66','#7d93a8')+cloud(90,80,1.5,'#5b6b86')+cloud(270,120,1.3,'#66778f')+rain+sea(318,'#3a7ca5')+isle(170,340,1.15,1)+person('nina',226,352,.75,'bas','triste')+sea(368,'#2f6f98')+at(66,398,1,'<path d="M-24 6 0-16 24 6Z" fill="#9d4edd"/>')+at(296,424,1.1,'<path d="M-24 6 0-16 24 6Z" fill="#f4845f"/>')+sea(410,'#245c82')+at(180,440,1,planks)+sea(462,'#1c4c6e')},
