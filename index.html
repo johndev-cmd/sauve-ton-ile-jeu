@@ -634,9 +634,9 @@ const LIVE=location.hostname.endsWith('.github.io');
 // APPLI : dans l'appli Android, qui sert le jeu sous la même adresse (dossier android/)
 const APPLI=!!window.Appli;
 // VERSION part avec chaque avis, au début du mot : à changer à chaque nouvelle version
-const VERSION='v0.11';
+const VERSION='v0.12';
 // REPERE : heure de la mise à jour, affichée sous le titre hors de l'adresse publique ; à changer à chaque envoi sur la page privée
-const REPERE='31/12, 19:15';
+const REPERE='31/12, 19:45';
 const ASK_AFTER=3;
 const QUESTIONS=[
   ['Alors, ce jeu ?',['😴','Bof'],['🙂','Sympa'],['🤩','J\'adore']],
@@ -799,7 +799,7 @@ function opinion(done){
     // dans l'appli Android, le joueur teste déjà la version Android
     if(APPLI)return end(false);
     const who=await owner;if(!who)return end(false);
-    openCard(`<div class="big">📱</div><h3>Envie de tester la version Android ?</h3><p>Dès fin janvier, gratuitement. Il suffit de rester inscrit 14 jours et de jouer un peu.</p>
+    openCard(`<div class="big">📱</div><h3>Envie de tester la version Android ?</h3><p>Très bientôt, gratuitement. Il suffit de rester inscrit 14 jours et de jouer un peu.</p>
       <input type="email" maxlength="254" placeholder="Votre adresse Google" aria-label="Votre adresse Google" autocomplete="email">
       <label><input type="checkbox"><span>J'ai 18 ans ou plus et j'accepte que mon adresse serve à ce test.</span></label>
       <details><summary>Que devient mon adresse ?</summary>Elle sert seulement à vous inscrire au test et à vous écrire à ce sujet. Elle est vue par <b class="nom"></b>, créateur du jeu, et par Google, qui peut la traiter hors d'Europe (<a href="https://policies.google.com/privacy/frameworks?hl=fr" target="_blank" rel="noopener">garanties</a>). Elle est effacée au plus tard le 30 avril 2027. Vous pouvez changer d'avis, la consulter, la corriger, la récupérer ou la faire effacer en écrivant à <b class="contact"></b>, ou vous plaindre à l'<a href="https://www.autoriteprotectiondonnees.be/citoyen/agir/introduire-une-plainte" target="_blank" rel="noopener">Autorité de protection des données</a>. ${PRIVACY}</details>
