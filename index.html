@@ -121,6 +121,7 @@ header{position:relative;left:50%;transform:translateX(-50%);width:min(100vw - 2
 #map .top,#village .top{width:100%;max-width:420px;display:flex;align-items:center;gap:8px;padding:12px}
 #map .top b,#village .top b{flex:1;font-size:17px;white-space:nowrap}
 #map .top button,#village .top button{min-height:44px;font-size:15px;padding:9px 10px;white-space:nowrap}
+#map #me{min-height:44px;margin:0 12px 8px;background:#fff2;color:#fff;font-size:15px;box-shadow:none}#map #me span{color:#ffd166;margin-left:6px}
 #map .top .x,#village .top .x{background:#fff2;color:#fff;min-width:44px}
 #endless{width:calc(100% - 24px);max-width:396px;margin:8px 12px 12px;min-height:48px;padding:6px 12px}#endless small{display:block;font-size:13px;font-weight:400}
 #way{flex:1;width:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
@@ -188,8 +189,11 @@ header{position:relative;left:50%;transform:translateX(-50%);width:min(100vw - 2
 #over #share{background:#fff2;color:#fff;font-size:15px;min-height:44px}
 #over #rank{background:#7fd0f5}
 @media (max-width:350px){#card .board li{font-size:13px;gap:4px;padding:3px 5px}#card .board b:first-child{width:22px}}
-#card .names{margin-bottom:12px}
-#card .names button{display:block;width:100%;min-height:46px;margin:8px 0 0;background:#d9f2c7}
+#card .names{display:flex;gap:8px;margin:10px 0 12px}
+#card .names+button{background:#8ee07f}
+#card .names>div{flex:1;min-width:0;height:min(236px,34vh);overflow-y:auto;overscroll-behavior:contain;position:relative;background:#eef5f9;border-radius:12px;padding:0 6px 6px}
+#card .names button{display:block;width:100%;min-height:44px;margin:6px 0 0;padding:4px 2px;font-size:15px;background:#fff}
+#card .names button[aria-pressed=true]{background:#ffd166;font-weight:700}
 #card .podium{list-style:none;display:flex;align-items:flex-end;gap:6px;margin:12px 0}
 #card .podium li{flex:1;min-width:0;order:2;font-size:13px;line-height:1.2}#card .podium .o2{order:1}#card .podium .o3{order:3}
 #card .podium span{display:block;margin-bottom:5px;overflow-wrap:break-word}#card .podium .me span{font-weight:700}
@@ -364,7 +368,7 @@ button:active:not(:disabled){translate:0 2px}
 <div id="turn">📱 Tournez votre téléphone pour jouer</div>
 <div id="card"><div class="box" id="box"></div></div>
 <div id="over"><div id="who"></div><h2 id="why"></h2><p id="final"></p><button id="rank">🏆 Classement du jour</button><p id="rankhow"></p><button id="duel"></button><p id="duelhow">Vous choisirez la personne dans WhatsApp, vos SMS ou vos e-mails.</p><button id="share">📸 Partager l'image</button><button id="again">Rejouer</button><button id="home"></button><div id="rate"></div></div>
-<div id="map" role="dialog" aria-label="Carte des niveaux"><div class="top"><b id="sum"></b><button id="town">🏘️ Village</button><button id="tale">▶ Histoire</button><button class="x" id="mapx" aria-label="Fermer">✕</button></div><div id="way"></div><button id="endless"></button></div>
+<div id="map" role="dialog" aria-label="Carte des niveaux"><div class="top"><b id="sum"></b><button id="town">🏘️ Village</button><button id="tale">▶ Histoire</button><button class="x" id="mapx" aria-label="Fermer">✕</button></div><button id="me"></button><div id="way"></div><button id="endless"></button></div>
 <div id="village" role="dialog" aria-label="Mon village"><div class="top"><b id="vsum"></b><button id="vother"></button><button class="x" id="vx" aria-label="Fermer">✕</button></div><div id="isle" aria-hidden="true"></div><div class="foot"><p id="vnew" aria-live="polite"></p><div class="gauge"><i id="vbar"></i></div><p id="vnext"></p><button id="vgo">Continuer</button></div></div>
 <div id="story" role="dialog" aria-label="Histoire"><div id="pic" aria-hidden="true"></div><div class="say"><p id="line" aria-live="polite"></p><p class="hint" id="hint"></p></div><button id="skip">Passer</button></div>
 <script>
@@ -618,7 +622,8 @@ function recap(){
     ['🌤️ ⛈️ Les modes','Calme : sans chrono. Tempête : si le temps est écoulé, la marée arrive et vos pièces changent ; score ×2.'],
     ...NEWS.filter(x=>reached>=x.lvl).map(x=>[x.icon+' '+x.title,x.text]),
     ...(reached>=5?[['🌊 La vague géante','Tous les 5 niveaux. '+GIANT('du côté des flèches')]]:[])];
-  openCard('<h3>Rappel</h3><div class="rule">'+rules.map(([t,d])=>`<details><summary>${t}</summary>${d}</details>`).join('')+`</div><p class="small">${PRIVACY}</p>`,[...(LIVE?[]:[['🧪 Mode essai',openLab]]),['Carte et histoire',openMap],['Revoir le tuto',()=>tutorial(1)],['💬 Donner mon avis',()=>opinion()],['Fermer']]);
+  openCard(`<h3>Rappel</h3><button class="soft" id="rename">👤 ${nick(myName())} · Changer</button><div class="rule">`+rules.map(([t,d])=>`<details><summary>${t}</summary>${d}</details>`).join('')+`</div><p class="small">${PRIVACY}</p>`,[...(LIVE?[]:[['🧪 Mode essai',openLab]]),['Carte et histoire',openMap],['Revoir le tuto',()=>tutorial(1)],['💬 Donner mon avis',()=>opinion()],['Fermer']]);
+  $('rename').onclick=()=>chooseName(recap);
 }
 const PRIVACY='<a href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a>';
 // Avis du testeur : 3 questions à toucher, un mot libre, puis l'inscription au test Android.
@@ -629,9 +634,9 @@ const LIVE=location.hostname.endsWith('.github.io');
 // APPLI : dans l'appli Android, qui sert le jeu sous la même adresse (dossier android/)
 const APPLI=!!window.Appli;
 // VERSION part avec chaque avis, au début du mot : à changer à chaque nouvelle version
-const VERSION='v0.10';
+const VERSION='v0.11';
 // REPERE : heure de la mise à jour, affichée sous le titre hors de l'adresse publique ; à changer à chaque envoi sur la page privée
-const REPERE='31/12, 18:45';
+const REPERE='31/12, 19:15';
 const ASK_AFTER=3;
 const QUESTIONS=[
   ['Alors, ce jeu ?',['😴','Bof'],['🙂','Sympa'],['🤩','J\'adore']],
@@ -657,15 +662,30 @@ const drawName=()=>[NAMES[0].length,NAMES[1].length].map(n=>Math.random()*n|0).j
 let nameS='';
 const myName=()=>{try{return store.getItem('ile-nom')||nameS}catch(e){return nameS}};
 const setName=code=>{nameS=code;try{store.setItem('ile-nom',code)}catch(e){}};
-// le premier nom est tiré au hasard, pour arriver tout droit au podium ; on n'en change que si on le veut
-function chooseName(d){
-  const box=$('box');
-  openCard(`<h3>✏️ Changer de nom</h3><p>Vous jouez sous le nom de <b>${nick(myName())}</b>. Touchez celui que vous préférez :</p><div class="names"></div>`,[['🎲 D\'autres noms',()=>chooseName(d)],['Garder mon nom',()=>ranking(d)]]);
-  for(const code of[drawName(),drawName(),drawName()]){
-    const b=document.createElement('button');b.textContent=nick(code);
-    b.onclick=()=>{setName(code);ranking(d)};
-    box.querySelector('.names').appendChild(b);
-  }
+// Première ouverture : un nom déjà prêt, à garder ou à changer. Ceux qui jouaient avant cette nouveauté le voient aussi, une seule fois.
+function hello(done){
+  const next=()=>{markSeen('nom');done?.()};
+  openCard(`<div class="big">👋</div><h3>${S.tut?'Bienvenue\u00a0!':'Votre nom de joueur'}</h3><p>${S.tut?'Voici votre nom de joueur\u00a0:':'Nouveau\u00a0: vous pouvez le composer vous-même.'}</p><p class="mine">${nick(myName())}</p><p class="small">Il reste sur votre téléphone, sauf si vous publiez un score au classement.</p>`,
+    [['Jouer avec ce nom',next],['✏️ Changer de nom',()=>{markSeen('nom');chooseName(done)}]]);
+}
+// done : ce qu'on affiche ensuite (le classement, le rappel, ou rien pour revenir au jeu)
+// Le joueur compose le sien : un animal et un adjectif à toucher. Le numéro reste tiré par le jeu, pour distinguer deux noms pareils.
+function chooseName(done){
+  const box=$('box'),now=myName(),pick=(nick(now)==='Joueur mystère'?drawName():now).split('-');
+  openCard(`<h3>✏️ Mon nom de joueur</h3><p class="mine" aria-live="polite"></p><p class="small">Touchez un animal et un adjectif. Le jeu ajoute un numéro.</p><div class="names">${NAMES.map((words,k)=>
+    `<div role="group" aria-label="${['Animal','Adjectif'][k]}">${words.map((w,i)=>[w,i]).sort((x,y)=>x[0].localeCompare(y[0],'fr')).map(([w,i])=>`<button data-i="${i}">${w}</button>`).join('')}</div>`).join('')}</div>`,
+    [['Choisir ce nom',()=>{setName(pick.join('-'));done?.()}],['🎲 Au hasard'],['Garder mon nom',done]]);
+  const lists=[...box.querySelectorAll('.names>div')];
+  const show=()=>{
+    box.querySelector('.mine').textContent=nick(pick.join('-'));
+    lists.forEach((l,k)=>{for(const b of l.children)b.setAttribute('aria-pressed',b.dataset.i===pick[k])});
+  };
+  // amène le mot choisi au milieu de sa liste, sans faire défiler le reste de l'écran
+  const center=()=>lists.forEach(l=>{const b=l.querySelector('[aria-pressed=true]');if(b)l.scrollTop=b.offsetTop-(l.clientHeight-b.offsetHeight)/2});
+  lists.forEach((l,k)=>l.onclick=e=>{const b=e.target.closest('button');if(b){pick[k]=b.dataset.i;show()}});
+  [...box.children].find(b=>b.textContent==='🎲 Au hasard').onclick=()=>{drawName().split('-').forEach((x,k)=>pick[k]=x);show();center()};
+  box.lastChild.className='soft';
+  show();center();
 }
 const ordinal=n=>n===1?'1re':n+'e';
 const boardRow=([n,name,score,me])=>`<li class="${me?'me':''}"><b>${['🥇','🥈','🥉'][n-1]||n}</b><span>${me?'Vous · ':''}${nick(name)}</span><b>${pts(score)}</b></li>`;
@@ -674,7 +694,7 @@ const boardRow=([n,name,score,me])=>`<li class="${me?'me':''}"><b>${['🥇','�
 const podium=(rows)=>`<ol class="podium">${rows.slice(0,3).map(([n,name,score,me],k)=>`<li class="o${k+1} p${n}${me?' me':''}"><span>${me?'Vous':nick(name).replace(/ \d+$/,'')}</span><i>${['🥇','🥈','🥉'][n-1]}<b>${pts(score)}</b></i></li>`).join('')}</ol>`;
 async function look(d){
   const box=$('box');
-  openCard(`<h3>🏆 Classement du jour</h3><div class="wait"><p>Un instant…</p></div><p>Votre score : <b>${pts(d.score)} points</b>. Publiez-le pour voir votre place.</p><p class="small">Les autres joueurs le verront sous le nom «\u00a0${nick(myName())}\u00a0». ${PRIVACY}</p>`,[['Publier mon score',()=>ranking(d,true)],['Changer de nom',()=>chooseName(d)],['Fermer']]);
+  openCard(`<h3>🏆 Classement du jour</h3><div class="wait"><p>Un instant…</p></div><p>Votre score : <b>${pts(d.score)} points</b>. Publiez-le pour voir votre place.</p><p class="small">Les autres joueurs le verront sous le nom «\u00a0${nick(myName())}\u00a0». ${PRIVACY}</p>`,[['Publier mon score',()=>ranking(d,true)],['Changer de nom',()=>chooseName(()=>ranking(d))],['Fermer']]);
   const zone=box.querySelector('.wait');let a;
   // un script de réception plus ancien refuse cette lecture : on peut quand même publier
   try{a=LIVE?await send({type:'defi',jour:d.day,voir:true}):sampleBoard(d,true)}catch(e){}
@@ -683,10 +703,9 @@ async function look(d){
   else zone.innerHTML=a.total?podium(a.haut)+`<p class="small">${a.total} joueur${a.total>1?'s':''} aujourd'hui</p>`:'<p>Personne n\'a encore publié son score.</p>';
 }
 async function ranking(d,publish=d.sent){
-  if(!myName())setName(drawName());
   if(!publish)return look(d);
   const box=$('box');
-  openCard('<h3>🏆 Classement du jour</h3><p class="wait">Un instant…</p>',[['Changer de nom',()=>chooseName(d)],['Fermer']]);
+  openCard('<h3>🏆 Classement du jour</h3><p class="wait">Un instant…</p>',[['Changer de nom',()=>chooseName(()=>ranking(d))],['Fermer']]);
   const zone=box.querySelector('.wait');let a;
   try{
     d.envoi=d.envoi||Array.from({length:4},()=>Math.random().toString(36).slice(2,8)).join('');
@@ -1007,6 +1026,7 @@ function openMap(){
   const rec=record(),e=$('endless');e.style.display=max>15?'':'none';
   e.innerHTML=`♾️ Marée sans fin<small>${rec?`Record : ${rec.n} sauvé${rec.n>1?'s':''}`:'Combien en sauverez-vous ?'}</small>`;
   e.onclick=()=>S.endless&&!S.over?closeMap():confirmLoss('Jouer à la marée sans fin ?','Y aller',()=>{closeMap();startEndless()},S);
+  const me=()=>$('me').innerHTML=`👤 ${nick(myName())} <span>✏️ Changer</span>`;me();$('me').onclick=()=>chooseName(me);
   $('map').style.display='flex';
   way.scrollTop=y(S.level||1)-way.clientHeight*.6;
 }
@@ -1862,6 +1882,8 @@ function recall(){
   try{storm=store.getItem('ile-mode')==='tempete';rated=!!store.getItem('ile-avis1');ends=+store.getItem('ile-parties')||0;asked=!!store.getItem('ile-avis');builtSeen=+store.getItem('ile-village')||0}catch(e){}
   try{const t=read('ile-recit');if(Array.isArray(t))told=t}catch(e){}
   try{const b=read('ile-etoiles');if(b&&typeof b==='object')best=b}catch(e){}
+  // le joueur a toujours un nom : l'accueil, le rappel, la carte et le classement l'affichent
+  if(!myName())setName(drawName());
 }
 // Mode essai : aller à n'importe quel niveau comme si les précédents étaient gagnés avec 3 étoiles
 function labStart(n){
@@ -1910,7 +1932,9 @@ function title(){
   h.innerHTML=lab?'<button>🧪 Essai</button><button aria-label="Niveau suivant">⏭</button>':`<span>Sauve ton île<small>${VERSION} · ${REPERE}</small></span><button aria-label="Mode essai">🧪</button>`;
   const[a,b]=h.querySelectorAll('button');a.onclick=openLab;if(b)b.onclick=()=>labStart((S.level||0)+1);
 }
-function boot(d){recall();let seen;try{seen=store.getItem('ile-tuto')}catch(e){}if(d&&d.g&&!d.tut)start(d);else if(seen)start(onDay()||loadGame());else tutorial(1);checkLink()}
+function boot(d){recall();let seen;try{seen=store.getItem('ile-tuto')}catch(e){}if(d&&d.g&&!d.tut)start(d);else if(seen)start(onDay()||loadGame());else tutorial(1);checkLink();
+  // jamais par-dessus un autre écran : une invitation ou une nouveauté passe d'abord, le nom attend l'ouverture suivante
+  if(!wasSeen('nom')&&['card','story'].every(x=>$(x).style.display!=='flex'))hello()}
 window.claude?.hot?.snapshot(()=>lab?null:S);
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 </script>
