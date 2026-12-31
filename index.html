@@ -618,8 +618,9 @@ function recap(){
     ['🌤️ ⛈️ Les modes','Calme : sans chrono. Tempête : si le temps est écoulé, la marée arrive et vos pièces changent ; score ×2.'],
     ...NEWS.filter(x=>reached>=x.lvl).map(x=>[x.icon+' '+x.title,x.text]),
     ...(reached>=5?[['🌊 La vague géante','Tous les 5 niveaux. '+GIANT('du côté des flèches')]]:[])];
-  openCard('<h3>Rappel</h3><div class="rule">'+rules.map(([t,d])=>`<details><summary>${t}</summary>${d}</details>`).join('')+'</div>',[...(LIVE?[]:[['🧪 Mode essai',openLab]]),['Carte et histoire',openMap],['Revoir le tuto',()=>tutorial(1)],['💬 Donner mon avis',()=>opinion()],['Fermer']]);
+  openCard('<h3>Rappel</h3><div class="rule">'+rules.map(([t,d])=>`<details><summary>${t}</summary>${d}</details>`).join('')+`</div><p class="small">${PRIVACY}</p>`,[...(LIVE?[]:[['🧪 Mode essai',openLab]]),['Carte et histoire',openMap],['Revoir le tuto',()=>tutorial(1)],['💬 Donner mon avis',()=>opinion()],['Fermer']]);
 }
+const PRIVACY='<a href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a>';
 // Avis du testeur : 3 questions à toucher, un mot libre, puis l'inscription au test Android.
 // RECEPTION : adresse du script reception/Code.gs. L'envoi n'est actif que sur l'adresse publique du jeu ;
 // ailleurs, comme sur la page claude.ai qui bloque les envois, c'est une maquette et rien ne part.
@@ -628,9 +629,9 @@ const LIVE=location.hostname.endsWith('.github.io');
 // APPLI : dans l'appli Android, qui sert le jeu sous la même adresse (dossier android/)
 const APPLI=!!window.Appli;
 // VERSION part avec chaque avis, au début du mot : à changer à chaque nouvelle version
-const VERSION='v0.9';
+const VERSION='v0.10';
 // REPERE : heure de la mise à jour, affichée sous le titre hors de l'adresse publique ; à changer à chaque envoi sur la page privée
-const REPERE='31/12, 18:10';
+const REPERE='31/12, 18:45';
 const ASK_AFTER=3;
 const QUESTIONS=[
   ['Alors, ce jeu ?',['😴','Bof'],['🙂','Sympa'],['🤩','J\'adore']],
@@ -643,13 +644,14 @@ const send=async data=>{
   const d=await r.json();if(!d.ok)throw 0;return d;
 };
 // Classement du défi du jour : les 10 meilleurs scores, et la place du joueur en dessous. Il repart de zéro chaque jour.
-// Le score part seulement quand le joueur ouvre le classement, avec un nom donné par le jeu : ni vrai nom, ni texte libre.
+// On peut lire le classement sans rien envoyer. Le score part seulement avec « Publier mon score », sous un nom donné
+// par le jeu : ni vrai nom, ni texte libre.
 // SEEN_BY le dit partout où se trouve le bouton, donc avant l'envoi.
 // Un nom voyage en trois nombres « animal-adjectif-numéro » : on ne peut donc rien écrire d'autre dans le classement.
 // Ne jamais changer l'ordre de ces listes, seulement ajouter à la fin. Les adjectifs se disent pareil au masculin et au féminin.
 const NAMES=[['Tortue','Loutre','Dauphin','Crabe','Mouette','Pieuvre','Morse','Toucan','Perroquet','Flamant','Renard','Panda','Koala','Hérisson','Écureuil','Chouette','Lama','Tigre','Homard','Pélican','Pingouin','Hibou','Lynx','Colibri','Papillon','Coccinelle','Castor','Hippocampe','Girafe','Zèbre'],
   ['Rapide','Agile','Habile','Tranquille','Magique','Sage','Célèbre','Invincible','Solide','Tenace','Espiègle','Fantastique','Drôle','Sublime','Acrobate','Intrépide','Téméraire','Magnifique','Volcanique','Électrique','Comique','Aimable','Unique','Pirate','Nomade','Exotique','Zen','Mystique','Héroïque','Énergique']];
-const SEEN_BY='Au classement, les autres joueurs voient votre score et un nom inventé, jamais le vôtre.';
+const SEEN_BY='Votre score n\'est publié que si vous le voulez, sous un nom de jeu fait de mots proposés, jamais le vôtre.';
 const nick=code=>{const[a,b,n]=String(code).split('-');return NAMES[0][a]&&NAMES[1][b]?`${NAMES[0][a]} ${NAMES[1][b]} ${n}`:'Joueur mystère'};
 const drawName=()=>[NAMES[0].length,NAMES[1].length].map(n=>Math.random()*n|0).join('-')+'-'+(10+(Math.random()*90|0));
 let nameS='';
@@ -668,8 +670,21 @@ function chooseName(d){
 const ordinal=n=>n===1?'1re':n+'e';
 const boardRow=([n,name,score,me])=>`<li class="${me?'me':''}"><b>${['🥇','🥈','🥉'][n-1]||n}</b><span>${me?'Vous · ':''}${nick(name)}</span><b>${pts(score)}</b></li>`;
 // d.envoi : numéro tiré au hasard, qui permet de renvoyer le même score sans le compter deux fois et de retrouver sa ligne
-async function ranking(d){
+// publish est vrai dès que le joueur a publié son score du jour ; avant, on demande seulement les 10 meilleurs
+const podium=(rows)=>`<ol class="podium">${rows.slice(0,3).map(([n,name,score,me],k)=>`<li class="o${k+1} p${n}${me?' me':''}"><span>${me?'Vous':nick(name).replace(/ \d+$/,'')}</span><i>${['🥇','🥈','🥉'][n-1]}<b>${pts(score)}</b></i></li>`).join('')}</ol>`;
+async function look(d){
+  const box=$('box');
+  openCard(`<h3>🏆 Classement du jour</h3><div class="wait"><p>Un instant…</p></div><p>Votre score : <b>${pts(d.score)} points</b>. Publiez-le pour voir votre place.</p><p class="small">Les autres joueurs le verront sous le nom «\u00a0${nick(myName())}\u00a0». ${PRIVACY}</p>`,[['Publier mon score',()=>ranking(d,true)],['Changer de nom',()=>chooseName(d)],['Fermer']]);
+  const zone=box.querySelector('.wait');let a;
+  // un script de réception plus ancien refuse cette lecture : on peut quand même publier
+  try{a=LIVE?await send({type:'defi',jour:d.day,voir:true}):sampleBoard(d,true)}catch(e){}
+  if(!zone.isConnected)return;
+  if(!a||!a.haut)zone.remove();
+  else zone.innerHTML=a.total?podium(a.haut)+`<p class="small">${a.total} joueur${a.total>1?'s':''} aujourd'hui</p>`:'<p>Personne n\'a encore publié son score.</p>';
+}
+async function ranking(d,publish=d.sent){
   if(!myName())setName(drawName());
+  if(!publish)return look(d);
   const box=$('box');
   openCard('<h3>🏆 Classement du jour</h3><p class="wait">Un instant…</p>',[['Changer de nom',()=>chooseName(d)],['Fermer']]);
   const zone=box.querySelector('.wait');let a;
@@ -681,12 +696,11 @@ async function ranking(d){
   }catch(e){}
   if(!zone.isConnected)return;
   if(!a||!a.haut){
-    zone.textContent='Le classement n\'a pas répondu.';const b=document.createElement('button');b.textContent='Réessayer';b.onclick=()=>ranking(d);return zone.after(b);
+    zone.textContent='Le classement n\'a pas répondu.';const b=document.createElement('button');b.textContent='Réessayer';b.onclick=()=>ranking(d,true);return zone.after(b);
   }
   // l'essentiel tient sur un petit écran : le podium, puis « vous êtes à la 14e place » ; le reste derrière un bouton
   const list=rows=>`<ol class="board">${rows.map(boardRow).join('')}</ol>`,inTop=a.haut.some(x=>x[3]);
-  const step=([n,name,score,me],k)=>`<li class="o${k+1} p${n}${me?' me':''}"><span>${me?'Vous':nick(name).replace(/ \d+$/,'')}</span><i>${['🥇','🥈','🥉'][n-1]}<b>${pts(score)}</b></i></li>`;
-  zone.outerHTML=`<ol class="podium">${a.haut.slice(0,3).map(step).join('')}</ol>
+  zone.outerHTML=`${podium(a.haut)}
     <div class="mine"><p>${nick(myName())}, vous êtes à la</p><b>${ordinal(a.place)} place</b><p>sur ${a.total} joueur${a.total>1?'s':''}, avec ${pts(d.score)} points</p>
     <small>${a.place>1?`Il vous manquait ${pts(a.devant-d.score)} points pour gagner une place.`:a.total>1?'Meilleur score du jour, bravo\u00a0!':'Premier score du jour, bravo\u00a0!'}</small></div>
     ${LIVE?'':'<p class="fake">🧪 Exemple : les autres joueurs sont inventés.</p>'}
@@ -698,12 +712,13 @@ async function ranking(d){
   };
 }
 // page privée : 47 joueurs inventés, toujours les mêmes pour un même jour ; même réponse que defi() dans reception/Code.gs
-function sampleBoard(d){
+function sampleBoard(d,voir){
   const q=(i,k)=>dice(`${d.day}/exemple${i}/${k}`);
   const all=Array.from({length:47},(_,i)=>[`${q(i,1)*30|0}-${q(i,2)*30|0}-${10+(q(i,3)*90|0)}`,10*(60+(q(i,4)+q(i,5))*170|0),0]);
-  all.push([myName(),d.score,1]);all.sort((x,y)=>y[1]-x[1]||y[2]-x[2]);
+  if(!voir)all.push([myName(),d.score,1]);all.sort((x,y)=>y[1]-x[1]||y[2]-x[2]);
   // à égalité, les joueurs partagent la même place, et le joueur passe en tête des ex æquo pour se voir sur le podium
   const rows=all.map(x=>[1+all.filter(y=>y[1]>x[1]).length,...x]),me=rows.findIndex(x=>x[3]);
+  if(voir)return{total:all.length,haut:rows.slice(0,10)};
   return{total:all.length,place:rows[me][0],devant:rows.filter(x=>x[2]>d.score).at(-1)?.[2],haut:rows.slice(0,10),autour:rows.slice(Math.max(0,me-2),me+3)};
 }
 const reached=()=>Math.max(S.day?1:S.level||1,savedLevel());
@@ -757,7 +772,7 @@ function opinion(done){
     }
   };
   const word=()=>{
-    openCard(`<div class="big">${picks.map(p=>p[0]).join(' ')}</div><h3>Merci ! Un mot à ajouter\u00a0?</h3><p class="small">Facultatif. Votre avis part sans votre nom, avec le niveau atteint.</p><textarea rows="3" maxlength="480" aria-label="Votre message"></textarea><p class="err" role="alert"></p>`,[['Envoyer mon avis'],['Ne pas envoyer',done]]);soft();
+    openCard(`<div class="big">${picks.map(p=>p[0]).join(' ')}</div><h3>Merci ! Un mot à ajouter\u00a0?</h3><p class="small">Facultatif. Votre avis part sans votre nom, avec le niveau atteint. N'écrivez ni nom, ni adresse, ni téléphone. ${PRIVACY}</p><textarea rows="3" maxlength="480" aria-label="Votre message"></textarea><p class="err" role="alert"></p>`,[['Envoyer mon avis'],['Ne pas envoyer',done]]);soft();
     const text=box.querySelector('textarea');
     sending(()=>({type:'avis',choix:picks.map(p=>p[1]),niveau:reached(),mot:`[${VERSION}${APPLI?' appli':''}] ${text.value}`}),invite);
   };
@@ -768,7 +783,7 @@ function opinion(done){
     openCard(`<div class="big">📱</div><h3>Envie de tester la version Android ?</h3><p>Dès fin janvier, gratuitement. Il suffit de rester inscrit 14 jours et de jouer un peu.</p>
       <input type="email" maxlength="254" placeholder="Votre adresse Google" aria-label="Votre adresse Google" autocomplete="email">
       <label><input type="checkbox"><span>J'ai 18 ans ou plus et j'accepte que mon adresse serve à ce test.</span></label>
-      <details><summary>Que devient mon adresse ?</summary>Elle sert seulement à vous inscrire au test et à vous écrire à ce sujet. Elle est vue par <b class="nom"></b>, créateur du jeu, et par Google, qui peut la traiter hors d'Europe (<a href="https://policies.google.com/privacy/frameworks?hl=fr" target="_blank" rel="noopener">garanties</a>). Elle est effacée au plus tard le 30 avril 2027. Vous pouvez changer d'avis, la consulter, la corriger, la récupérer ou la faire effacer en écrivant à <b class="contact"></b>, ou vous plaindre à l'<a href="https://www.autoriteprotectiondonnees.be/citoyen/agir/introduire-une-plainte" target="_blank" rel="noopener">Autorité de protection des données</a>.</details>
+      <details><summary>Que devient mon adresse ?</summary>Elle sert seulement à vous inscrire au test et à vous écrire à ce sujet. Elle est vue par <b class="nom"></b>, créateur du jeu, et par Google, qui peut la traiter hors d'Europe (<a href="https://policies.google.com/privacy/frameworks?hl=fr" target="_blank" rel="noopener">garanties</a>). Elle est effacée au plus tard le 30 avril 2027. Vous pouvez changer d'avis, la consulter, la corriger, la récupérer ou la faire effacer en écrivant à <b class="contact"></b>, ou vous plaindre à l'<a href="https://www.autoriteprotectiondonnees.be/citoyen/agir/introduire-une-plainte" target="_blank" rel="noopener">Autorité de protection des données</a>. ${PRIVACY}</details>
       ${LIVE?'':'<p class="small">Maquette : mettez une fausse adresse, rien n\'est envoyé.</p>'}<p class="err" role="alert"></p>`,[['Je participe'],['Non merci',()=>end(false)]]);
     soft();
     box.querySelector('.nom').textContent=who.nom;box.querySelector('.contact').textContent=who.contact;
