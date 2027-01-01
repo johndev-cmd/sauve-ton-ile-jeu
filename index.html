@@ -119,6 +119,10 @@ header{position:relative;left:50%;transform:translateX(-50%);width:min(100vw - 2
 @media (max-width:350px){:lang(en) h1{font-size:13px}}
 .c.ok{animation:none}
 #tuto{margin-top:8px}
+/* le tuto attend son bouton : pièces grisées, bouton mis en avant */
+.attend #tray{opacity:.3}.attend #tutobtn{font-size:17px;padding:8px 22px;margin-top:10px;animation:appel .9s ease-in-out infinite alternate}
+@media (max-height:640px){.attend #tutobtn{margin-top:4px}}
+@keyframes appel{from{box-shadow:0 0 0 0 #0e3a5388}to{box-shadow:0 0 0 7px #0e3a5333}}
 #tide.wait{background:#ffd166;color:#0e3a53;font-weight:700}
 #stats #levels{background:none;color:inherit;font:inherit;border-radius:8px;padding:10px;margin:-10px}
 #card .lv{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
@@ -507,7 +511,7 @@ const DICO={
 '4/4 · 🌤️ Mode calme : sans chrono. ⛈️ Mode tempête : si le temps est écoulé, la marée arrive et vos pièces changent ; score ×2. En haut : son, musique, tuto (?) et recommencer (↻).':'4/4 · 🌤️ Calm mode: no timer. ⛈️ Storm mode: when time runs out, the tide comes in and your pieces change; score ×2. At the top: sound, music, help (?) and restart (↻).',
 'Ligne complète ! Ses blocs forment une digue puis disparaissent : la place se libère pour de nouvelles pièces, la mer recule et vous gagnez des points. Cela marche aussi avec une colonne. Avec 4 blocs de même couleur, l\'effet est doublé !':'Full line! Its blocks form a seawall, then disappear: that makes room for new pieces, the sea pulls back and you score points. It works with a column too. With 4 blocks of the same color, the effect is doubled!',
 'La vague a cassé les blocs posés sur les pointillés, mais le sable dessous est sauvé.':'The wave broke the blocks on the dotted squares, but the sand underneath is safe.',
-'Jouer':'Play','Suivant':'Next','Passer le tuto':'Skip tutorial','Posez la pièce sur les cases qui clignotent.':'Put the piece on the flashing squares.','La pièce ne rentre pas ici.':'The piece doesn\'t fit here.',
+'Jouer':'Play','Suivant':'Next','Passer le tuto':'Skip tutorial','👆 Touchez « {0} »':'👆 Tap “{0}”','Posez la pièce sur les cases qui clignotent.':'Put the piece on the flashing squares.','La pièce ne rentre pas ici.':'The piece doesn\'t fit here.',
 // défis
 '🤝 Défier un ami':'🤝 Challenge a friend','Vous jouez une île.':'You play an island.','Vous envoyez un lien à la personne de votre choix, par WhatsApp, SMS ou e-mail.':'You send a link to anyone you like, by WhatsApp, text or email.','Elle touche le lien, joue la même île et peut vous renvoyer son score.':'They tap the link, play the same island and can send you their score back.','Pas de compte à créer, ni pour vous ni pour votre ami.':'No account needed, for you or your friend.','Jouer mon île':'Play my island','Retour':'Back','Commencer un nouveau défi ?':'Start a new challenge?','Commencer':'Start',
 'Les défis':'Challenges','Défi du jour :':'Daily challenge:','la même île et les mêmes pièces pour tout le monde. Un essai par jour.':'the same island and the same pieces for everyone. One try per day.','Entre amis :':'With friends:','jouez une île, puis envoyez-la par message à la personne de votre choix.':'play an island, then send it in a message to anyone you like.','🌙 Finir le défi d\'hier':'🌙 Finish yesterday\'s challenge','📅 Mon résultat du jour':'📅 My result today','📅 Reprendre le défi du jour':'📅 Resume the daily challenge','📅 Jouer le défi du jour':'📅 Play the daily challenge','🤝 Reprendre le défi entre amis':'🤝 Resume the friend challenge',
@@ -834,7 +838,7 @@ const LIVE=location.hostname.endsWith('.github.io');
 // APPLI : dans l'appli Android, qui sert le jeu sous la même adresse (dossier android/)
 const APPLI=!!window.Appli;
 // VERSION part avec chaque avis, au début du mot : à changer à chaque nouvelle version
-const VERSION='v0.15';
+const VERSION='v0.16';
 // REPERE : heure de la mise à jour, affichée sous le titre hors de l'adresse publique ; à changer à chaque envoi sur la page privée
 const REPERE='01/01, 11:05';
 const ASK_AFTER=3;
@@ -2071,7 +2075,7 @@ function render(){
     }
   }
   fx={gone:{},back:[],wave:[]};saveGame();dayBar();
-  $('stats').style.display=S.tut?'none':'flex';document.body.classList.toggle('tut',!!S.tut);document.body.classList.toggle('corail',!!S.deep&&!S.lamps&&!S.shells);document.body.classList.toggle('baleine',!!S.shells);document.body.classList.toggle('lanternes',!!S.lamps);
+  $('stats').style.display=S.tut?'none':'flex';document.body.classList.toggle('tut',!!S.tut);document.body.classList.toggle('attend',!!S.tut&&(!!S.wait||S.tut>=3));document.body.classList.toggle('corail',!!S.deep&&!S.lamps&&!S.shells);document.body.classList.toggle('baleine',!!S.shells);document.body.classList.toggle('lanternes',!!S.lamps);
   const pb=$('pump');pb.style.display=S.level>=7&&!S.tut?'flex':'none';
   pb.innerHTML=face1('awa')+`<span>${sel===-2?T('Où ?'):T('Pompe')+' ×'+(S.pump||0)}</span>`;pb.setAttribute('aria-label',T`Pompe d'Awa, reste ${S.pump||0}`);
   for(const[id,name,uses]of[['cat','Biscuit','changer les pièces'],['malo','Malo','poser un rocher'],['zoe','Zoé','calmer la prochaine marée']]){
@@ -2143,6 +2147,10 @@ function showGhost(p){
   for(const[a,b]of cells(p)){const i=document.createElement('i');i.style.cssText=`left:${b*g.step}px;top:${a*g.step}px;width:${g.w}px;height:${g.w}px`;i.appendChild(cube(p.k));gh.appendChild(i)}
 }
 function stopDrag(){drag=null;$('ghost').style.display='none';clearPreview()}
+// un glisser rapide ne doit pas passer pour un défilement : le navigateur ignorerait la touche suivante
+for(const id of['tray','board'])$(id).addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+// le tuto attend une touche sur son bouton : on le dit à qui essaie de jouer
+for(const id of['tray','board'])$(id).addEventListener('pointerdown',()=>{if(document.body.classList.contains('attend'))$('msg').textContent=T`👆 Touchez « ${$('tutobtn').textContent} »`});
 $('tray').addEventListener('pointerdown',e=>{
   const s=e.target.closest('.slot');if(!s||!S.hand[s.dataset.h]||S.lock||S.over)return;
   if(drag)stopDrag();
