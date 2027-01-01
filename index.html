@@ -354,6 +354,12 @@ button:active:not(:disabled){translate:0 2px}
 #turn{display:none;position:fixed;inset:0;z-index:50;background:#0e3a53;color:#fff;align-items:center;justify-content:center;text-align:center;font-size:20px;font-weight:700;padding:24px}
 @media (orientation:landscape) and (max-height:480px) and (min-width:520px) and (pointer:coarse){#turn{display:flex}}
 @media (min-height:601px) and (max-height:680px){#msg{margin-top:4px}#aides{margin-top:5px}}
+/* Bonus */
+#aides .offre{position:relative}#aides .offre::after{content:"+1";position:absolute;right:-5px;top:-8px;background:#ffd166;color:#0e3a53;border-radius:9px;padding:0 6px;font-size:12px;line-height:18px;font-weight:800}
+#chance{background:#fff2;color:#fff}
+#map .duo{display:flex;gap:8px;margin:0 12px 8px;width:calc(100% - 24px);max-width:396px}#map .duo button,#map .duo #me{flex:1;margin:0;min-height:44px;background:#fff2;color:#fff;font-size:15px;padding:6px 8px;box-shadow:none}#map .duo #shop{flex:none}
+#card select{width:100%;font:18px system-ui,sans-serif;color:#0e3a53;background:#fff;border:2px solid #b9cdd8;border-radius:10px;padding:10px;margin-top:12px;min-height:48px}
+#card .faux{background:#0e3a53;color:#fff;border-radius:12px;padding:34px 12px;font-size:17px}#card .faux b{display:block;font-size:34px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -370,8 +376,8 @@ button:active:not(:disabled){translate:0 2px}
 <div id="ghost"></div>
 <div id="turn">📱 Tournez votre téléphone pour jouer</div>
 <div id="card"><div class="box" id="box"></div></div>
-<div id="over"><div id="who"></div><h2 id="why"></h2><p id="final"></p><button id="rank">🏆 Classement du jour</button><p id="rankhow"></p><button id="duel"></button><p id="duelhow">Vous choisirez la personne dans WhatsApp, vos SMS ou vos e-mails.</p><button id="share">📸 Partager l'image</button><button id="again">Rejouer</button><button id="home"></button><div id="rate"></div></div>
-<div id="map" role="dialog" aria-label="Carte des niveaux"><div class="top"><b id="sum"></b><button id="town">🏘️ Village</button><button id="tale">▶ Histoire</button><button class="x" id="mapx" aria-label="Fermer">✕</button></div><button id="me"></button><div id="way"></div><button id="endless"></button></div>
+<div id="over"><div id="who"></div><h2 id="why"></h2><p id="final"></p><button id="rank">🏆 Classement du jour</button><p id="rankhow"></p><button id="duel"></button><p id="duelhow">Vous choisirez la personne dans WhatsApp, vos SMS ou vos e-mails.</p><button id="share">📸 Partager l'image</button><button id="again">Rejouer</button><button id="chance">🛟 Seconde chance</button><button id="home"></button><div id="rate"></div></div>
+<div id="map" role="dialog" aria-label="Carte des niveaux"><div class="top"><b id="sum"></b><button id="town">🏘️ Village</button><button id="tale">▶ Histoire</button><button class="x" id="mapx" aria-label="Fermer">✕</button></div><div class="duo"><button id="me"></button><button id="shop">🛟 Bonus</button></div><div id="way"></div><button id="endless"></button></div>
 <div id="village" role="dialog" aria-label="Mon village"><div class="top"><b id="vsum"></b><button id="vother"></button><button class="x" id="vx" aria-label="Fermer">✕</button></div><div id="isle" aria-hidden="true"></div><div class="foot"><p id="vnew" aria-live="polite"></p><div class="gauge"><i id="vbar"></i></div><p id="vnext"></p><button id="vgo">Continuer</button></div></div>
 <div id="story" role="dialog" aria-label="Histoire"><div id="pic" aria-hidden="true"></div><div class="say"><p id="line" aria-live="polite"></p><p class="hint" id="hint"></p></div><button id="skip">Passer</button></div>
 <script>
@@ -491,6 +497,22 @@ const DICO={
 // fin de partie
 'Plus de place pour vos pièces':'No room left for your pieces','Le village est sous l\'eau':'The village is under water','Sauvetage réussi !':'Rescue complete!','{0} voisin{1} sauvé{2} !':'{0} neighbor{1} saved!','Personne n\'a pu accoster.':'Nobody made it ashore.','🏆 Nouveau record !':'🏆 New record!','Record : {0}':'Best: {0}','{0} marées · Score : {1}':'{0} tides · Score: {1}',
 '{0} est à l\'abri':'{0} is safe','Arrivée à l\'heure':'Landed on time','{0} marée{1} de retard':'{0} tide{1} late','Score {0} : objectif {1}':'Score {0}: goal {1}','Score {0}, il fallait {1}':'Score {0}, you needed {1}','Trésor de la mer !':'Treasure from the sea!','Score final : {0}':'Final score: {0}','est à l\'abri !':'is safe!','attend encore au large.':'is still waiting out at sea.','Défi entre amis':'Friend challenge','Votre ami : {0}':'Your friend: {0}','Niveau suivant':'Next level','🗺️ Retour aux niveaux':'🗺️ Back to levels',
+// bonus, âge et achats
+'🛟 Bonus':'🛟 Boosts','🛟 Seconde chance':'🛟 Second chance','{0} : {1}, bonus possible':'{0}: {1}, boost available','Biscuit revient':'Biscuit comes back',
+'Il change les pièces qui vous restent, et une au moins trouve sa place.':'He swaps your remaining pieces, and at least one of them will fit.','Seconde chance':'Second chance','Votre partie reprend : la mer se retire, une place se libère et vous recevez 3 nouvelles pièces.':'Your game goes on: the sea pulls back, some room opens up and you get 3 new pieces.','🛟 On repart ! La vague géante arrive.':'🛟 Off we go again! The giant wave is coming.',
+'🛟 On repart ! La prochaine marée ne touchera rien.':'🛟 Off we go again! The next tide won\'t touch anything.','Bonus restants aujourd\'hui : {0} sur {1}':'Boosts left today: {0} of {1}','Utiliser ce bonus':'Use this boost','🛟 Utiliser une bouée ({0} en réserve)':'🛟 Use a life ring ({0} left)',
+'▶️ Regarder une pub pour l\'obtenir':'▶️ Watch an ad to get it','Pub arrêtée avant la fin':'Ad stopped early','Le bonus vient seulement à la fin de la pub.':'You only get the boost when the ad ends.','Pas de pub disponible':'No ad available',
+'Vérifiez votre connexion, ou réessayez plus tard. Votre partie vous attend.':'Check your connection, or try again later. Your game is waiting for you.','La pub arrive…':'The ad is coming…','Ici passera une pub':'An ad will play here','🧪 Pub d\'essai : personne ne gagne d\'argent.':'🧪 Test ad: nobody earns any money.',
+'Arrêter la pub':'Stop the ad','Recevoir mon bonus':'Get my boost','Votre année de naissance ?':'What year were you born?','Google demande l\'âge des joueurs avant de montrer une pub.':'Google asks for players\' age before showing an ad.',
+'Le jeu garde seulement la tranche d\'âge, sur ce téléphone.':'The game only keeps the age group, on this phone.','Année de naissance':'Year of birth','Choisir':'Choose','Choisissez une année pour continuer.':'Pick a year to continue.',
+'10 bouées':'10 life rings','Une bouée donne un bonus sans regarder de pub.':'A life ring gives you a boost without watching an ad.','Sans pub, pour toujours':'No ads, forever','Vos 3 bonus par jour viennent d\'un geste, sans pub ni bouée. Un seul paiement.':'Your 3 boosts a day take one tap, with no ad and no life ring. Pay once.',
+'prix à décider':'price to be decided','Les bonus':'Boosts','Sans pub est actif : vos bonus viennent d\'un geste.':'No ads is on: your boosts take one tap.','Regardez une pub, ou utilisez une bouée, et recevez un bonus.':'Watch an ad, or use a life ring, and get a boost.',
+'{0} par jour au plus, pour tout le monde.':'Up to {0} a day, for everyone.','Touchez Biscuit quand il a déjà aidé.':'Tap Biscuit once he has already helped.','Proposée quand un niveau est perdu.':'Offered when you lose a level.','Bouées : {0}':'Life rings: {0}',
+'Pas de bonus dans les défis ni dans la marée sans fin.':'No boosts in challenges or in the endless tide.','Les achats ne sont pas disponibles pour l\'instant.':'Purchases aren\'t available right now.','Voir les achats':'See purchases','Demandez à un parent':'Ask a parent',
+'Cet achat se paie avec de l\'argent réel. Un parent doit être d\'accord.':'This purchase costs real money. A parent has to agree.','Mon parent est d\'accord':'My parent agrees','{0} bonus par jour au plus, avec ou sans bouée.':'Up to {0} boosts a day, with or without life rings.','Achat en argent réel : {0}.':'Real-money purchase: {0}.',
+'Achat en argent réel.':'Real-money purchase.','Tout le jeu reste accessible sans payer.':'The whole game stays open without paying.','🧪 Achat d\'essai : rien n\'est payé.':'🧪 Test purchase: nothing is paid.','Acheter':'Buy',
+'Vos bonus viennent maintenant d\'un geste, sans pub.':'Your boosts now take one tap, with no ads.','Vous avez {0} bouées en réserve.':'You have {0} life rings left.','Paiement en attente':'Payment pending','Votre achat arrivera ici dès que Google l\'aura confirmé.':'Your purchase will arrive here once Google confirms it.',
+'Achat impossible':'Purchase failed','Rien n\'a été payé. Réessayez plus tard.':'Nothing was paid. Try again later.','💥 Perdre ce niveau':'💥 Lose this level','🛟 Remettre les bonus à zéro':'🛟 Reset boosts',
 // mode essai (page privée)
 '🧪 Prochaine marée : la dernière du niveau.':'🧪 Next tide: the last of the level.','Choisissez un niveau. Votre vraie partie est gardée à part.':'Pick a level. Your real game is kept separately.','⏭ Niveau suivant':'⏭ Next level','🏁 Gagner ce niveau':'🏁 Win this level','🌊 Aller à la dernière marée':'🌊 Go to the last tide','🎬 Tout revoir depuis le début':'🎬 Start over from the beginning','↩️ Quitter l\'essai':'↩️ Leave test mode'};
 </script>
@@ -785,9 +807,9 @@ const LIVE=location.hostname.endsWith('.github.io');
 // APPLI : dans l'appli Android, qui sert le jeu sous la même adresse (dossier android/)
 const APPLI=!!window.Appli;
 // VERSION part avec chaque avis, au début du mot : à changer à chaque nouvelle version
-const VERSION='v0.13';
+const VERSION='v0.14';
 // REPERE : heure de la mise à jour, affichée sous le titre hors de l'adresse publique ; à changer à chaque envoi sur la page privée
-const REPERE='01/01, 10:45';
+const REPERE='01/01, 11:05';
 const ASK_AFTER=3;
 const QUESTIONS=[
   ['Alors, ce jeu ?',['😴','Bof'],['🙂','Sympa'],['🤩','J\'adore']],
@@ -820,6 +842,11 @@ function hello(done){
   openCard(`<div class="big">👋</div><h3>${S.tut?'Bienvenue\u00a0!':'Votre nom de joueur'}</h3><p>${S.tut?'Voici votre nom de joueur\u00a0:':'Nouveau\u00a0: vous pouvez le composer vous-même.'}</p><p class="mine">${nick(myName())}</p><p class="small">Il reste sur votre téléphone, sauf si vous publiez un score au classement.</p>`,
     [['Jouer avec ce nom',next],['✏️ Changer de nom',()=>{markSeen('nom');chooseName(done)}],[otherLang(),()=>{setLang();hello(done)}]]);
   $('box').lastChild.className='soft';
+}
+// à l'ouverture : le nom une seule fois, puis l'âge si le jeu a des bonus et ne le connaît pas (nouveau joueur, ou nouvelle année)
+function welcome(done){
+  const age=()=>BONUS&&!ageBand()?askAge(()=>done?.(),false,true):done?.();
+  wasSeen('nom')?age():hello(age);
 }
 // done : ce qu'on affiche ensuite (le classement, le rappel, ou rien pour revenir au jeu)
 // Le joueur compose le sien : un animal et un adjectif à toucher. Le numéro reste tiré par le jeu, pour distinguer deux noms pareils.
@@ -1182,6 +1209,7 @@ function openMap(){
   e.innerHTML=`♾️ ${T('Marée sans fin')}<small>${rec?T`Record : ${rec.n} sauvé${rec.n>1?'s':''}`:T('Combien en sauverez-vous ?')}</small>`;
   e.onclick=()=>S.endless&&!S.over?closeMap():confirmLoss('Jouer à la marée sans fin ?','Y aller',()=>{closeMap();startEndless()},S);
   const me=()=>$('me').innerHTML=`👤 ${nick(myName())} <span>✏️ ${T('Changer')}</span>`;me();$('me').onclick=()=>chooseName(me);
+  $('shop').style.display=BONUS&&max>=BONUS_FROM?'':'none';$('shop').onclick=()=>shop();
   $('map').style.display='flex';
   way.scrollTop=y(S.level||1)-way.clientHeight*.6;
 }
@@ -1527,6 +1555,122 @@ function shareDay(d){
   };
 }
 // demande confirmation avant d'effacer une partie commencée
+// Bonus : deux coups de pouce, jamais nécessaires pour avancer, 3 par jour au plus pour tout le monde.
+// Chacun s'obtient en regardant une pub jusqu'au bout, avec une bouée achetée, ou d'un geste avec « Sans pub ».
+// Jamais dans les défis ni la marée sans fin : aucun score comparé ne s'achète.
+// BONUS : 'appli' si l'appli Android sait montrer une pub (Appli.pub), 'essai' avec de fausses pubs hors de l'adresse publique, sinon rien n'apparaît.
+const BONUS=window.Appli?(Appli.pub?'appli':''):LIVE?'':'essai',BONUS_MAX=3,BONUS_FROM=5;
+// ile-bonus : bonus pris aujourd'hui ; ile-bouees : bouées en réserve ; ile-sanspub : achat fait ; ile-achats : achats déjà livrés
+const kept=(k,or)=>{try{return JSON.parse(store.getItem(k))??or}catch(e){return or}},keep=(k,v)=>{try{store.setItem(k,JSON.stringify(v))}catch(e){}};
+const bonusLeft=()=>{const b=kept('ile-bonus');return Math.max(0,BONUS_MAX-(b?.d===today()?b.n:0))};
+const buoys=()=>+kept('ile-bouees',0)||0,noAds=()=>kept('ile-sanspub')===1;
+// chaque bonus sert une fois par partie : S.used
+const canBonus=kind=>!!BONUS&&!S.tut&&!S.day&&!S.endless&&!S.used?.[kind]&&reached()>=BONUS_FROM&&bonusLeft()>0
+  &&(kind==='cat'?!S.over&&S.help?.cat===0&&S.g.some((v,i)=>v===0&&inner(i)):!!S.over&&!S.won);
+const GIFTS={
+  cat:['Biscuit revient','Il change les pièces qui vous restent, et une au moins trouve sa place.',()=>{S.help.cat++;askCat()}],
+  again:['Seconde chance','Votre partie reprend : la mer se retire, une place se libère et vous recevez 3 nouvelles pièces.',()=>revive()]};
+function revive(){
+  S.over='';
+  S.g.forEach((v,i)=>{if(v===W&&inner(i)){S.g[i]=homes().includes(i)?9:0;fx.back.push(i)}});
+  // les carrés de 3×3 les plus encombrés se vident, jusqu'à 14 cases libres
+  for(let n=0;n<4&&S.g.filter((v,i)=>v===0&&inner(i)).length<14;n++){
+    let top=[];
+    for(let r=1;r<N-3;r++)for(let c=1;c<N-3;c++){
+      const list=[0,1,2,9,10,11,18,19,20].map(d=>r*N+c+d).filter(i=>S.g[i]>0&&S.g[i]<6);
+      if(list.length>top.length)top=list;
+    }
+    top.forEach(i=>{fx.gone[i]=S.g[i];S.g[i]=0});
+  }
+  S.hand=S.hand.map(()=>{let p;do p=piece();while(!anyFit(p));return p});
+  S.warn=[];S.time=limit();sel=-1;keepBeat();
+  $('msg').textContent=T(giantNext()?'🛟 On repart ! La vague géante arrive.':'🛟 On repart ! La prochaine marée ne touchera rien.');
+  sound('digue');render();
+}
+function give(kind,game,buoy){
+  // la partie a changé pendant la pub (lien d'un ami) : le bonus n'est pas perdu, il devient une bouée
+  if(S!==game||!canBonus(kind))return buoy?0:keep('ile-bouees',buoys()+1);
+  if(buoy)keep('ile-bouees',buoys()-1);
+  keep('ile-bonus',{d:today(),n:BONUS_MAX-bonusLeft()+1});
+  S.used={...S.used,[kind]:1};GIFTS[kind][2]();
+}
+const leftText=()=>T`Bonus restants aujourd'hui : ${bonusLeft()} sur ${BONUS_MAX}`;
+function offer(kind){
+  if(!canBonus(kind))return;
+  const game=S,[name,text]=GIFTS[kind],n=buoys();
+  openCard(`<div class="big">${kind==='cat'?portrait('cat','hero'):'🛟'}</div><h3>${name}</h3><p>${text}</p><p class="small">${leftText()}</p>`,[
+    ...(noAds()?[['Utiliser ce bonus',()=>give(kind,game,0)]]:[
+      ...(n?[[T`🛟 Utiliser une bouée (${n} en réserve)`,()=>give(kind,game,1)]]:[]),
+      ['▶️ Regarder une pub pour l\'obtenir',()=>askAge(()=>watch(kind,game))]]),
+    ['Non merci']]);
+}
+let onAd=null;
+function watch(kind,game){
+  onAd=how=>{
+    onAd=null;$('card').style.display='none';
+    if(how==='ok')return give(kind,game,0);
+    openCard(how==='fermee'?'<h3>Pub arrêtée avant la fin</h3><p>Le bonus vient seulement à la fin de la pub.</p>':'<h3>Pas de pub disponible</h3><p>Vérifiez votre connexion, ou réessayez plus tard. Votre partie vous attend.</p>',[['Réessayer',()=>offer(kind)],['Fermer']]);
+  };
+  if(BONUS==='essai')return fakeAd(5);
+  openCard('<div class="big">⏳</div><h3>La pub arrive…</h3>',[]);
+  Appli.pub();
+}
+// l'appli répond : 'ok' (vue jusqu'au bout), 'fermee' ou 'absente'
+window.bonusPub=how=>onAd?.(how);
+function fakeAd(n){
+  openCard(`<div class="faux">Ici passera une pub<b>${n||'✓'}</b></div><p class="fake">🧪 Pub d'essai : personne ne gagne d'argent.</p>`,n?[['Arrêter la pub',()=>onAd?.('fermee')]]:[['Recevoir mon bonus',()=>onAd?.('ok')]]);
+  const box=$('box').firstChild;
+  if(n)setTimeout(()=>{if(onAd&&$('box').firstChild===box&&$('card').style.display==='flex')fakeAd(n-1)},1000);
+}
+// Âge : demandé à l'ouverture, une fois par an, sans dire ce qu'il change. Si un autre écran a pris sa place (lien d'un ami), la question vient avant la première pub ou le premier achat.
+// Seule la tranche est gardée, sur le téléphone. Les pubs sont les mêmes pour tous, au niveau « enfant ».
+// e : moins de 13 ans, pas d'achat ; a : 13 à 17 ans, accord d'un parent ; g : adulte
+const ageBand=()=>{const a=kept('ile-age');return a?.y===new Date().getFullYear()?a.t:''};
+function askAge(done,again,start){
+  if(ageBand())return done();
+  const y=new Date().getFullYear();
+  openCard(`<h3>Votre année de naissance ?</h3><p>Google demande l'âge des joueurs avant de montrer une pub.</p><p class="small">Le jeu garde seulement la tranche d'âge, sur ce téléphone.</p><select id="born" aria-label="Année de naissance"><option value="">Choisir</option>${Array.from({length:110},(_,k)=>`<option>${y-k}</option>`).join('')}</select><p class="err">${again?'Choisissez une année pour continuer.':''}</p>`,[['Continuer',()=>{
+    const v=+$('born').value;if(!v)return askAge(done,true,start);
+    // l'anniversaire n'est peut-être pas encore passé : on retient l'âge le plus jeune
+    const age=y-v-1;keep('ile-age',{y,t:age<13?'e':age<18?'a':'g'});done();
+  }],...(start?[]:[['Retour']])]);
+}
+// Achats : une réserve de bouées et « Sans pub ». Les prix viennent de Google Play ; ici, ils restent à décider.
+const GOODS={bouees10:['10 bouées','Une bouée donne un bonus sans regarder de pub.'],sanspub:['Sans pub, pour toujours','Vos 3 bonus par jour viennent d\'un geste, sans pub ni bouée. Un seul paiement.']};
+let prices={};
+window.bonusPrix=p=>{prices=p||{}};
+function shop(){
+  const band=ageBand(),n=buoys(),sale=id=>BONUS==='essai'||prices[id],buy=id=>[`${T(GOODS[id][0])} · ${prices[id]||T('prix à décider')}`,()=>checkout(id)];
+  openCard(`<div class="big">🛟</div><h3>Les bonus</h3><p>${T(noAds()?'Sans pub est actif : vos bonus viennent d\'un geste.':'Regardez une pub, ou utilisez une bouée, et recevez un bonus.')} ${T`${BONUS_MAX} par jour au plus, pour tout le monde.`}</p>
+    <section><b>🐱 ${T(GIFTS.cat[0])}</b><br>Touchez Biscuit quand il a déjà aidé.</section><section><b>🛟 ${T(GIFTS.again[0])}</b><br>Proposée quand un niveau est perdu.</section>
+    <p class="small">${leftText()}${n?' · '+T`Bouées : ${n}`:''}<br>Pas de bonus dans les défis ni dans la marée sans fin.${band&&band!=='e'&&!noAds()&&!Object.keys(GOODS).some(sale)?'<br>Les achats ne sont pas disponibles pour l\'instant.':''}</p>`,[
+    ...(band&&band!=='e'&&!noAds()?Object.keys(GOODS).filter(sale).map(buy):[]),
+    ...(!band&&!noAds()?[['Voir les achats',()=>askAge(shop)]]:[]),['Fermer']]);
+}
+function checkout(id,agreed){
+  if(ageBand()==='a'&&!agreed)return openCard('<h3>Demandez à un parent</h3><p>Cet achat se paie avec de l\'argent réel. Un parent doit être d\'accord.</p>',[['Mon parent est d\'accord',()=>checkout(id,true)],['Retour',shop]]);
+  openCard(`<h3>${GOODS[id][0]}</h3><p>${GOODS[id][1]}</p><p class="small">${id==='sanspub'?'':T`${BONUS_MAX} bonus par jour au plus, avec ou sans bouée.`+' '}${prices[id]?T`Achat en argent réel : ${prices[id]}.`:T('Achat en argent réel.')} ${T('Tout le jeu reste accessible sans payer.')}</p>${BONUS==='essai'?'<p class="fake">🧪 Achat d\'essai : rien n\'est payé.</p>':''}`,[
+    ['Acheter',()=>BONUS==='essai'?bonusAchat(id,'essai'+Date.now()):Appli.acheter(id)],['Retour',shop]]);
+}
+// L'appli livre un achat payé (même après une coupure) ; chaque jeton ne compte qu'une fois, puis l'appli le confirme à Google.
+window.bonusAchat=(id,token)=>{
+  if(!GOODS[id])return;
+  const done=kept('ile-achats',[]),fresh=!done.includes(token);
+  // « Sans pub » peut revenir avec le même jeton, après un changement de compte Google
+  if(id==='sanspub')keep('ile-sanspub',1);
+  if(fresh){
+    if(id!=='sanspub')keep('ile-bouees',buoys()+10);
+    keep('ile-achats',[...done,token].slice(-50));
+    // sans trace écrite, on ne confirme pas : Google rendra l'achat à la prochaine ouverture
+    if(!kept('ile-achats',[]).includes(token))return;
+  }
+  if(BONUS==='appli')Appli.livre(id,token);
+  if(fresh&&!drag&&$('story').style.display!=='flex')openCard(`<div class="big">🛟</div><h3>Merci !</h3><p>${id==='sanspub'?'Vos bonus viennent maintenant d\'un geste, sans pub.':T`Vous avez ${buoys()} bouées en réserve.`}</p>`,[['Fermer']]);
+};
+// 'attente' : paiement pas encore confirmé ; 'echec' : rien n'est débité. Un achat annulé ne dit rien.
+window.bonusRate=how=>openCard(how==='attente'?'<h3>Paiement en attente</h3><p>Votre achat arrivera ici dès que Google l\'aura confirmé.</p>':'<h3>Achat impossible</h3><p>Rien n\'a été payé. Réessayez plus tard.</p>',[['Fermer']]);
+// « Sans pub » remboursé : Google ne le liste plus
+window.bonusRepris=()=>{if(noAds())keep('ile-sanspub',0)};
 function confirmLoss(title,label,action,game=S){
   if(!game?.moves||game.over)return action();
   openCard(`<h3>${title}</h3><p>Votre partie en cours sera perdue.</p>`,[[label,action],['Continuer ma partie']]);
@@ -1905,7 +2049,7 @@ function render(){
   pb.innerHTML=face1('awa')+`<span>${sel===-2?T('Où ?'):T('Pompe')+' ×'+(S.pump||0)}</span>`;pb.setAttribute('aria-label',T`Pompe d'Awa, reste ${S.pump||0}`);
   for(const[id,name,uses]of[['cat','Biscuit','changer les pièces'],['malo','Malo','poser un rocher'],['zoe','Zoé','calmer la prochaine marée']]){
     const b=$(id),n=S.help?.[id];b.style.display=n===undefined||S.tut?'none':'flex';
-    b.innerHTML=face1(id)+`<span>${T(id==='malo'?(sel===-3?'Où ?':'Rocher'):id==='zoe'?'Phare':'Pièces')}${n>1?' ×'+n:''}</span>`;b.disabled=!n;b.setAttribute('aria-label',T`${name} : ${T(uses)}, reste ${n||0}`);
+    b.innerHTML=face1(id)+`<span>${T(id==='malo'?(sel===-3?'Où ?':'Rocher'):id==='zoe'?'Phare':'Pièces')}${n>1?' ×'+n:''}</span>`;const more=id==='cat'&&canBonus('cat');b.disabled=!n&&!more;b.classList.toggle('offre',more);b.setAttribute('aria-label',more?T`${name} : ${T(uses)}, bonus possible`:T`${name} : ${T(uses)}, reste ${n||0}`);
     b.classList.toggle('sel',id==='malo'&&sel===-3);b.classList.toggle('urgent',id==='cat'&&!canPump()&&stuck()&&canHelp());
   }
   pb.classList.toggle('sel',sel===-2);
@@ -1927,6 +2071,7 @@ $('over').style.display=S.over?'flex':'none';
   }
   else $('final').innerHTML=S.over?`<b>${T(visitor()[1])} ${T(S.won?'est à l\'abri\u00a0!':'attend encore au large.')}</b><br>${S.duel?T('Défi entre amis'):S.day?T`Défi du ${dayName(S.day)}`:T`Niveau ${S.level}`} · ${T`Score : ${S.score}`}${S.vs===undefined?'':`<br>${verdict(S.score,S.vs).map(T).join(' ')} ${T`Votre ami : ${pts(S.vs)}`}`}${S.gift?`<br>${S.gift} ${T('Trésor de la mer\u00a0!')} +500`:''}`:'';
   $('again').textContent=T(S.day?'Continuer':S.endless?'Rejouer':S.won?'Niveau suivant':'Réessayer');
+  $('chance').style.display=canBonus('again')?'':'none';
   $('share').style.display=S.day&&!S.duel?'block':'none';$('duel').textContent=T(duelLabel(S));$('duelhow').style.display=S.duel?'block':'none';
   $('rankhow').textContent=T(SEEN_BY);$('rankhow').style.display=S.day&&!S.duel?'block':'none';$('rank').style.display=S.over&&S.day&&!S.duel?'block':'none';
   const site=built()>builtSeen;
@@ -1997,7 +2142,7 @@ addEventListener('pointerup',e=>{
 addEventListener('pointercancel',()=>{if(drag){stopDrag();render()}});
 addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,img'))e.preventDefault()});
 document.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
-$('cat').onclick=askCat;$('zoe').onclick=askZoe;
+$('cat').onclick=()=>canBonus('cat')?offer('cat'):askCat();$('chance').onclick=()=>offer('again');$('zoe').onclick=askZoe;
 $('malo').onclick=()=>{if(S.help?.malo&&!S.over){sel=sel===-3?-1:-3;$('msg').textContent=sel===-3?T('Touchez une case libre : la mer ne casse pas un rocher.'):'';render()}};
 $('pump').onclick=()=>{if(S.pump&&!S.over){
   if(!canPump()){$('msg').textContent=T('Rien à pomper : votre île est au sec.');return}
@@ -2047,12 +2192,14 @@ function recall(){
 // Mode essai : aller à n'importe quel niveau comme si les précédents étaient gagnés avec 3 étoiles
 function labStart(n){
   if(!lab)saveGame();
+  const kept=Object.fromEntries(['ile-bonus','ile-bouees','ile-sanspub','ile-age'].filter(k=>lab?.[k]).map(k=>[k,lab[k]]));
   if(drag)stopDrag();
   const before=Array.from({length:n-1},(_,i)=>i+1),J=JSON.stringify;
   lab={'ile-tuto':'1','ile-avis':'1','ile-avis1':'1','ile-parties':'9','ile-mode':storm?'tempete':'calme','ile-niveau':String(n),
     'ile-etoiles':J(Object.fromEntries(before.map(k=>[k,3]))),'ile-tresors':J(before.filter(k=>k%5===0)),
     'ile-recit':J([...new Set(SCENES.map(x=>x.after))].filter(a=>a<n&&!(n===16&&a===15.5||n===31&&a===30.5||n===46&&a===45.5))),
     'ile-village':String(BUILDS.filter(b=>b[0]<=3*(n-1)).length)};
+  Object.assign(lab,kept);
   for(const x of NEWS)if(x.lvl<n)lab['ile-vu-'+(x.key||x.lvl)]='1';
   for(const x of['map','village','story'])$(x).style.display='none';
   recall();start(null,n);
@@ -2073,7 +2220,8 @@ function openLab(){
   const play=!S.tut&&!S.over;
   openCard(`<h3>🧪 Mode essai</h3><p class="small">Choisissez un niveau. Votre vraie partie est gardée à part.</p><div class="lv lab"></div>`,[
     ...(lab&&!S.day?[['⏭ Niveau suivant',()=>labStart((S.level||0)+1)]]:[]),
-    ...(lab&&play?[['🏁 Gagner ce niveau',()=>labSkip(true)],['🌊 Aller à la dernière marée',()=>labSkip()]]:[]),
+    ...(lab&&play?[['🏁 Gagner ce niveau',()=>labSkip(true)],['🌊 Aller à la dernière marée',()=>labSkip()],['💥 Perdre ce niveau',()=>{S.over='Plus de place pour vos pièces';render()}]]:[]),
+    ...(lab&&BONUS?[['🛟 Remettre les bonus à zéro',()=>{for(const k of['ile-bonus','ile-bouees','ile-sanspub','ile-age'])delete lab[k];delete S.used;render()}]]:[]),
     ['🎬 Tout revoir depuis le début',()=>{if(!lab)saveGame();lab={'ile-avis':'1','ile-avis1':'1'};recall();tutorial(1)}],
     lab?['↩️ Quitter l\'essai',labQuit]:['Fermer']]);
   const grid=$('box').querySelector('.lv');
@@ -2093,8 +2241,10 @@ function title(){
 }
 function boot(d){applyLang();recall();let seen;try{seen=store.getItem('ile-tuto')}catch(e){}if(d&&d.g&&!d.tut)start(d);else if(seen)start(onDay()||loadGame());else tutorial(1);checkLink();
   // jamais par-dessus un autre écran : une invitation ou une nouveauté passe d'abord, le nom attend l'ouverture suivante
-  if(!wasSeen('nom')&&['card','story'].every(x=>$(x).style.display!=='flex'))hello()}
+  if(['card','story'].every(x=>$(x).style.display!=='flex'))welcome()}
 window.claude?.hot?.snapshot(()=>lab?null:S);
+// l'appli peut maintenant donner les prix et livrer un achat resté en route
+if(BONUS==='appli')setTimeout(()=>Appli.pret());
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 </script>
 </body>
