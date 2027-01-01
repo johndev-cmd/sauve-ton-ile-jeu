@@ -137,6 +137,8 @@ header{position:relative;left:50%;transform:translateX(-50%);width:min(100vw - 2
 #card .emo span,#rate .emo span{display:block;font-size:38px;line-height:1.2}
 #card .soft{background:none;color:#0e3a53;font-weight:400;text-decoration:underline}
 #card .small{font-size:13px;color:#476577}
+#card .lien{display:block;background:#0e3a53;color:#fff;font-weight:700;border-radius:12px;padding:14px;margin-top:12px;text-decoration:none}
+#card .lien+.small{margin-top:10px}
 #card textarea,#card input[type=email]{width:100%;font:16px system-ui,sans-serif;color:#0e3a53;border:2px solid #b9cdd8;border-radius:10px;padding:10px;margin-top:12px;resize:none;user-select:text;-webkit-user-select:text}
 #card label{display:flex;gap:10px;align-items:center;text-align:left;font-size:14px;margin-top:12px;min-height:44px}
 #card label input{width:24px;height:24px;flex:none}
@@ -452,9 +454,9 @@ const DICO={
 'Alors, ce jeu ?':'So, how\'s the game?','Bof':'Meh','Sympa':'Fun','J\'adore':'Love it','La difficulté ?':'How hard is it?','Trop facile':'Too easy','Bien':'Just right','Trop dur':'Too hard','Vous y rejoueriez ?':'Would you play again?','Non':'No','Peut-être':'Maybe','Oui':'Yes',
 'Un toucher suffit, envoyé sans votre nom.':'One tap is enough, sent without your name.','Maquette : rien n\'est envoyé.':'Demo: nothing is sent.','Envoi…':'Sending…','Merci !':'Thank you!','L\'envoi n\'a pas marché. Réessayez.':'It didn\'t go through. Please try again.','Plus tard':'Later',
 'Merci ! Un mot à ajouter ?':'Thank you! Anything to add?','Facultatif. Votre avis part sans votre nom, avec le niveau atteint. N\'écrivez ni nom, ni adresse, ni téléphone.':'Optional. Your feedback is sent without your name, along with the level you reached. Don\'t write any name, address or phone number.','Votre message':'Your message','Envoyer mon avis':'Send my feedback','Ne pas envoyer':'Don\'t send',
-'Envie de tester la version Android ?':'Want to test the Android version?','Très bientôt, gratuitement. Il suffit de rester inscrit 14 jours et de jouer un peu.':'Coming very soon, for free. Just stay signed up for 14 days and play a little.','Votre adresse Google':'Your Google address','J\'ai 18 ans ou plus et j\'accepte que mon adresse serve à ce test.':'I am 18 or older and I agree to my address being used for this test.','Que devient mon adresse ?':'What happens to my address?',
+'Envie de tester la version Android ?':'Want to test the Android version?','C\'est ouvert et gratuit. Il suffit de rester inscrit 14 jours et de jouer un peu.':'It\'s open and free. Just stay signed up for 14 days and play a little.','Votre adresse Google':'Your Google address','J\'ai 18 ans ou plus et j\'accepte que mon adresse serve à ce test.':'I am 18 or older and I agree to my address being used for this test.','Que devient mon adresse ?':'What happens to my address?',
 'Elle sert seulement à vous inscrire au test et à vous écrire à ce sujet. Elle est vue par <b class="nom"></b>, créateur du jeu, et par Google, qui peut la traiter hors d\'Europe (<a href="https://policies.google.com/privacy/frameworks?hl=fr" target="_blank" rel="noopener">garanties</a>). Elle est effacée au plus tard le 30 avril 2027. Vous pouvez changer d\'avis, la consulter, la corriger, la récupérer ou la faire effacer en écrivant à <b class="contact"></b>, ou vous plaindre à l\'<a href="https://www.autoriteprotectiondonnees.be/citoyen/agir/introduire-une-plainte" target="_blank" rel="noopener">Autorité de protection des données</a>.':'It is only used to sign you up for the test and to write to you about it. It is seen by <b class="nom"></b>, creator of the game, and by Google, which may process it outside Europe (<a href="https://policies.google.com/privacy/frameworks?hl=en" target="_blank" rel="noopener">safeguards</a>). It is deleted by April 30, 2027 at the latest. You can change your mind, or view, correct, retrieve or delete it, by writing to <b class="contact"></b>, or file a complaint with the <a href="https://www.dataprotectionauthority.be/citizen" target="_blank" rel="noopener">Belgian Data Protection Authority</a>.',
-'Maquette : mettez une fausse adresse, rien n\'est envoyé.':'Demo: use a fake address, nothing is sent.','Je participe':'Count me in','Non merci':'No thanks','Vérifiez votre adresse.':'Please check your address.','Cochez la case pour participer.':'Tick the box to take part.','À bientôt sur Android !':'See you soon on Android!','Merci pour votre avis !':'Thanks for your feedback!','Vous recevrez un e-mail à l\'ouverture du test.':'You\'ll get an email when the test opens.','Maquette : rien n\'a été envoyé ni gardé.':'Demo: nothing was sent or kept.','Continuer à jouer':'Keep playing',
+'Maquette : mettez une fausse adresse, rien n\'est envoyé.':'Demo: use a fake address, nothing is sent.','Je participe':'Count me in','Non merci':'No thanks','Vérifiez votre adresse.':'Please check your address.','Cochez la case pour participer.':'Tick the box to take part.','Plus que 2 étapes !':'Just 2 more steps!','Sur votre téléphone Android, avec cette même adresse Google :':'On your Android phone, with this same Google address:','1. Rejoindre le groupe':'1. Join the group','2. Installer le jeu':'2. Install the game','Touchez « Devenir testeur », puis le lien du Play Store. Si le jeu n\'est pas disponible, réessayez un peu plus tard : Google met parfois un moment à ouvrir l\'accès.':'Tap “Become a tester”, then the Play Store link. If the game isn\'t available, try again a bit later: Google sometimes takes a while to open access.','Merci pour votre avis !':'Thanks for your feedback!','Maquette : rien n\'a été envoyé ni gardé.':'Demo: nothing was sent or kept.','Continuer à jouer':'Keep playing',
 // nom du joueur. Même ordre que NAMES ; Hibou et Chouette donnent tous deux « owl », d'où Night Owl.
 'Tortue':'Turtle','Loutre':'Otter','Dauphin':'Dolphin','Crabe':'Crab','Mouette':'Seagull','Pieuvre':'Octopus','Morse':'Walrus','Toucan':'Toucan','Perroquet':'Parrot','Flamant':'Flamingo','Renard':'Fox','Panda':'Panda','Koala':'Koala','Hérisson':'Hedgehog','Écureuil':'Squirrel','Chouette':'Owl','Lama':'Llama','Tigre':'Tiger','Homard':'Lobster','Pélican':'Pelican','Pingouin':'Penguin','Hibou':'Night Owl','Lynx':'Lynx','Colibri':'Hummingbird','Papillon':'Butterfly','Coccinelle':'Ladybug','Castor':'Badger','Hippocampe':'Seahorse','Girafe':'Giraffe','Zèbre':'Zebra',
 'Rapide':'Swift','Agile':'Nimble','Habile':'Clever','Tranquille':'Calm','Magique':'Magic','Sage':'Wise','Célèbre':'Famous','Invincible':'Invincible','Solide':'Sturdy','Tenace':'Plucky','Espiègle':'Cheeky','Fantastique':'Fantastic','Drôle':'Funny','Sublime':'Splendid','Acrobate':'Acrobatic','Intrépide':'Fearless','Téméraire':'Daring','Magnifique':'Magnificent','Volcanique':'Volcanic','Électrique':'Electric','Comique':'Comical','Aimable':'Friendly','Unique':'Unique','Pirate':'Pirate','Nomade':'Wandering','Exotique':'Exotic','Zen':'Zen','Mystique':'Mystic','Héroïque':'Heroic','Énergique':'Energetic',
@@ -838,7 +840,7 @@ const LIVE=location.hostname.endsWith('.github.io');
 // APPLI : dans l'appli Android, qui sert le jeu sous la même adresse (dossier android/)
 const APPLI=!!window.Appli;
 // VERSION part avec chaque avis, au début du mot : à changer à chaque nouvelle version
-const VERSION='v0.16';
+const VERSION='v0.17';
 // REPERE : heure de la mise à jour, affichée sous le titre hors de l'adresse publique ; à changer à chaque envoi sur la page privée
 const REPERE='01/01, 11:05';
 const ASK_AFTER=3;
@@ -1012,7 +1014,7 @@ function opinion(done){
     // dans l'appli Android, le joueur teste déjà la version Android
     if(APPLI)return end(false);
     const who=await owner;if(!who)return end(false);
-    openCard(`<div class="big">📱</div><h3>Envie de tester la version Android ?</h3><p>Très bientôt, gratuitement. Il suffit de rester inscrit 14 jours et de jouer un peu.</p>
+    openCard(`<div class="big">📱</div><h3>Envie de tester la version Android ?</h3><p>C'est ouvert et gratuit. Il suffit de rester inscrit 14 jours et de jouer un peu.</p>
       <input type="email" maxlength="254" placeholder="Votre adresse Google" aria-label="Votre adresse Google" autocomplete="email">
       <label><input type="checkbox"><span>J'ai 18 ans ou plus et j'accepte que mon adresse serve à ce test.</span></label>
       <details><summary>Que devient mon adresse ?</summary>${T(ADDRESS)} ${privacy()}</details>
@@ -1025,7 +1027,16 @@ function opinion(done){
       return err.textContent?null:{type:'inscription',adresse:mail.value.trim(),accord:true};
     },()=>end(true));
   };
-  const end=joined=>openCard(`<div class="big">${joined?'🎉':'🏝️'}</div><h3>${joined?'À bientôt sur Android !':'Merci pour votre avis !'}</h3><p class="small">${LIVE?(joined?'Vous recevrez un e-mail à l\'ouverture du test.':''):'Maquette : rien n\'a été envoyé ni gardé.'}</p>`,[['Continuer à jouer',done]]);
+  // les liens du test Android sont donnés tout de suite : l'inscrit n'attend pas l'e-mail
+  const end=joined=>{
+    const demo=LIVE?'':'<p class="small">Maquette : rien n\'a été envoyé ni gardé.</p>';
+    openCard(joined?`<div class="big">🎉</div><h3>Plus que 2 étapes !</h3><p>Sur votre téléphone Android, avec cette même adresse Google :</p>
+      <a class="lien" href="https://groups.google.com/g/testeurs-sauve-ton-ile" target="_blank" rel="noopener">1. Rejoindre le groupe</a>
+      <a class="lien" href="https://play.google.com/apps/testing/com.sauvetonile.jeu" target="_blank" rel="noopener">2. Installer le jeu</a>
+      <p class="small">Touchez « Devenir testeur », puis le lien du Play Store. Si le jeu n'est pas disponible, réessayez un peu plus tard : Google met parfois un moment à ouvrir l'accès.</p>${demo}`
+      :`<div class="big">🏝️</div><h3>Merci pour votre avis !</h3>${demo}`,[['Continuer à jouer',done]]);
+    if(joined)$('box').lastChild.classList.add('soft');
+  };
   question();
 }
 // Histoire : la mer a emporté le village, il ne reste que la maison de Nina (la case 🏠 de la grille).
