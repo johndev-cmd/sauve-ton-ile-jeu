@@ -88,6 +88,9 @@ header button{padding:8px 11px}
 #card button{margin:8px 4px 0}
 header{position:relative;left:50%;transform:translateX(-50%);width:min(100vw - 24px,420px);align-items:center}
 @media (max-width:350px){h1{font-size:16px}header button{padding:8px 9px}}
+/* le titre anglais est plus long */
+@media (max-width:380px){:lang(en) h1{font-size:16px}}
+@media (max-width:350px){:lang(en) h1{font-size:13px}}
 .c.ok{animation:none}
 #tuto{margin-top:8px}
 #tide.wait{background:#ffd166;color:#0e3a53;font-weight:700}
@@ -372,6 +375,153 @@ button:active:not(:disabled){translate:0 2px}
 <div id="village" role="dialog" aria-label="Mon village"><div class="top"><b id="vsum"></b><button id="vother"></button><button class="x" id="vx" aria-label="Fermer">✕</button></div><div id="isle" aria-hidden="true"></div><div class="foot"><p id="vnew" aria-live="polite"></p><div class="gauge"><i id="vbar"></i></div><p id="vnext"></p><button id="vgo">Continuer</button></div></div>
 <div id="story" role="dialog" aria-label="Histoire"><div id="pic" aria-hidden="true"></div><div class="say"><p id="line" aria-live="polite"></p><p class="hint" id="hint"></p></div><button id="skip">Passer</button></div>
 <script>
+// Version anglaise. À gauche le texte français tel qu'il est écrit dans le jeu, à droite l'anglais.
+// Un texte absent d'ici s'affiche en français : rien ne casse. {0}, {1}… : valeurs mises par le jeu, dans l'ordre du français.
+// Changer un texte français demande de changer aussi sa clé ici ; tests-jeu/langue/dico.js signale les oublis.
+const DICO={
+// écran de jeu
+'Sauve ton île':'Save Your Island','Sauve ton île 🏝️':'Save Your Island 🏝️',
+'Son':'Sound','Musique':'Music','Tuto':'How to play','Rejouer le niveau':'Restart level','Score et objectif':'Score and goal','Score :':'Score:',
+'Carte des niveaux':'Level map','Niveau':'Level','Marées :':'Tides:','Changer de mode':'Change mode',
+'📱 Tournez votre téléphone pour jouer':'📱 Turn your phone upright to play',
+'🏆 Classement du jour':'🏆 Today\'s leaderboard','Vous choisirez la personne dans WhatsApp, vos SMS ou vos e-mails.':'You\'ll pick the person in WhatsApp, your texts or your email.',
+'📸 Partager l\'image':'📸 Share the picture','Rejouer':'Play again','🏘️ Village':'🏘️ Village','▶ Histoire':'▶ Story','Fermer':'Close','Mon village':'My village','Continuer':'Continue','Histoire':'Story','Passer':'Skip',
+// marées
+'pompez':'use the pump','appelez Biscuit':'call Biscuit',
+'⏸ Pause : {0} !':'⏸ Paused: {0}!','Plus de place : {0} !':'No room left: {0}!','🌊 Marée dans {0} coup{1}':'🌊 Tide in {0} move{1}','{0} Vague : {1} coup{2}':'{0} Wave: {1} move{2}',
+'⏱ Trop tard : marée et nouvelles pièces !':'⏱ Too late: tide and new pieces!',
+'du haut':'from the top','de la gauche':'from the left','du côté des flèches':'from the side with the arrows',
+// nouveautés
+'Un passage à garder':'Keep the path clear','Pour débarquer, votre voisin a besoin du passage entre le quai et la maison. S\'il est sous l\'eau à l\'arrivée du radeau, il attend une marée de plus : asséchez-le avec une digue !':'To come ashore, your neighbor needs the path between the dock and the house. If it\'s under water when the raft arrives, they wait one more tide: dry it out with a seawall!',
+'Biscuit vous aide':'Biscuit lends a paw','Une fois par niveau, touchez Biscuit : il change les pièces qui vous restent, et une au moins trouve sa place. De quoi vous débloquer !':'Once per level, tap Biscuit: he swaps your remaining pieces, and at least one of them will fit. Perfect when you\'re stuck!',
+'Vos 3 étoiles':'Your 3 stars','Une étoile si le voisin est sauvé. Une s\'il accoste à l\'heure, sans marée de plus. Une si votre score atteint l\'objectif affiché en haut. Astuce : une digue vaut 100 points, deux d\'un coup en valent 400 !':'One star for saving your neighbor. One if they land on time, with no extra tide. One if your score reaches the goal shown at the top. Tip: one seawall is worth 100 points, two at once are worth 400!',
+'Les rochers de Malo':'Malo\'s rocks','Une fois par niveau, Malo pose un rocher où vous voulez. Il y en a déjà sur l\'île : ils ne bougent pas et la mer ne les détruit pas. Ils comptent dans les lignes : servez-vous-en pour former vos digues.':'Once per level, Malo places a rock wherever you like. The island already has some: they never move and the sea can\'t break them. They count toward lines, so use them to build your seawalls.',
+'La pompe d\'Awa':'Awa\'s pump','Touchez Awa, puis une zone inondée : un carré de 3×3 s\'assèche. Vous en avez une par niveau, et chaque ligne en donne une autre (3 au maximum).':'Tap Awa, then a flooded area: a 3×3 square dries out. You get one per level, and each line gives you another (3 at most).',
+'Les mangroves de la tortue':'The turtle\'s mangroves','Une mangrove protège les cases juste à côté d\'elle : un cadre vert les signale, inutile d\'y poser un bloc. Elle arrête 3 vagues (ses 3 points blancs), puis disparaît. Elle compte dans les lignes, et une digue qui passe par elle lui rend ses 3 points.':'A mangrove protects the squares right next to it. They have a green frame, so no need to put a block there. It stops 3 waves (its 3 white dots), then disappears. It counts toward lines, and a seawall that runs through it restores its 3 dots.',
+'Le phare de Zoé':'Zoé\'s lighthouse','Une fois par niveau, touchez Zoé : la prochaine marée ne touchera rien. Utile quand une maison est menacée !':'Once per level, tap Zoé: the next tide won\'t touch anything. Handy when a house is in danger!',
+'Le crabe':'The crab','Il change de case à chaque marée et compte dans les lignes. Attrapez-le avec une digue : un voisin pourra vous aider une fois de plus.':'It moves to a new square with every tide and counts toward lines. Catch it with a seawall and a neighbor can help you one more time.',
+'Les lanternes éteintes':'The unlit lanterns','Il fait nuit : le radeau n\'accoste que si toutes les lanternes sont allumées. Pour en allumer une, faites passer une digue par elle. Elle compte dans les lignes et la mer ne la casse pas.':'It\'s dark: the raft can only land once every lantern is lit. To light one, run a seawall through it. It counts toward lines and the sea can\'t break it.',
+'Les étoiles filantes':'Shooting stars','Elio les a vues venir : de temps en temps, une étoile tombe sur le sable. Elle compte dans les lignes, et la digue qui la prend a un double effet.':'Elio saw them coming: now and then, a star falls on the sand. It counts toward lines, and the seawall that catches it works twice as well.',
+'Les perles de lumière':'Pearls of light','Une digue qui passe par un coquillage l\'ouvre. Une deuxième digue prend sa perle, et la case se libère. Il faut toutes les perles pour que le radeau accoste. La mer ne casse pas les coquillages.':'A seawall that runs through a shell opens it. A second one takes its pearl and frees the square. The raft needs every pearl to land. The sea can\'t break the shells.',
+'Le souffle de la baleine':'The whale\'s breath','Toutes les 3 marées, la baleine souffle dans une colonne annoncée par 💨 : à la marée suivante, tous les blocs de cette colonne s\'envolent. Profitez-en pour faire de la place !':'Every 3 tides, the whale blows through a column marked with 💨: at the next tide, every block in that column flies away. A great way to make room!',
+'Elle arrive {0} à la dernière marée. Il faut {1} blocs l\'un derrière l\'autre pour l\'arrêter, ou un rocher. Protégez le village 🏠.':'It comes {0} on the last tide. It takes {1} blocks one behind the other to stop it, or a rock. Protect the village 🏠.',
+'Marée sans fin':'Endless tide','Toutes les 5 marées, un radeau arrive. Gardez le passage au sec pour qu\'il accoste : un voisin sauvé sur deux vous donne un coup de main.':'A raft arrives every 5 tides. Keep the path dry so it can land: every other neighbor you save lends you a hand.','La mer monte de plus en plus fort. Combien en sauverez-vous ?':'The sea rises harder and harder. How many will you save?',
+'C\'est parti':'Let\'s go','Compris':'Got it','Vague géante !':'Giant wave!','Vague géante':'Giant wave','Repoussez-la pour gagner le trésor.':'Push it back to win the treasure.',
+// rappel
+'🌊 Le but':'🌊 The goal','Une ligne ou colonne pleine forme une digue, qui disparaît et repousse la mer (double effet avec 4 blocs de même couleur). La marée monte tous les 3 coups : posez des blocs sur les pointillés et gardez le village au sec jusqu\'à ce que le radeau accoste. Touchez une pièce pour la tourner.':'A full row or column forms a seawall, which disappears and pushes the sea back (twice as far with 4 blocks of the same color). The tide rises every 3 moves: put blocks on the dotted squares and keep the village dry until the raft lands. Tap a piece to turn it.',
+'🌤️ ⛈️ Les modes':'🌤️ ⛈️ Modes','Calme : sans chrono. Tempête : si le temps est écoulé, la marée arrive et vos pièces changent ; score ×2.':'Calm: no timer. Storm: when time runs out, the tide comes in and your pieces change; score ×2.',
+'🌊 La vague géante':'🌊 The giant wave','Tous les 5 niveaux.':'Every 5 levels.','Rappel':'Help','Changer':'Change','🧪 Mode essai':'🧪 Test mode','Carte et histoire':'Map and story','Revoir le tuto':'Replay the tutorial','💬 Donner mon avis':'💬 Give feedback','Confidentialité':'Privacy',
+// avis
+'Alors, ce jeu ?':'So, how\'s the game?','Bof':'Meh','Sympa':'Fun','J\'adore':'Love it','La difficulté ?':'How hard is it?','Trop facile':'Too easy','Bien':'Just right','Trop dur':'Too hard','Vous y rejoueriez ?':'Would you play again?','Non':'No','Peut-être':'Maybe','Oui':'Yes',
+'Un toucher suffit, envoyé sans votre nom.':'One tap is enough, sent without your name.','Maquette : rien n\'est envoyé.':'Demo: nothing is sent.','Envoi…':'Sending…','Merci !':'Thank you!','L\'envoi n\'a pas marché. Réessayez.':'It didn\'t go through. Please try again.','Plus tard':'Later',
+'Merci ! Un mot à ajouter ?':'Thank you! Anything to add?','Facultatif. Votre avis part sans votre nom, avec le niveau atteint. N\'écrivez ni nom, ni adresse, ni téléphone.':'Optional. Your feedback is sent without your name, along with the level you reached. Don\'t write any name, address or phone number.','Votre message':'Your message','Envoyer mon avis':'Send my feedback','Ne pas envoyer':'Don\'t send',
+'Envie de tester la version Android ?':'Want to test the Android version?','Très bientôt, gratuitement. Il suffit de rester inscrit 14 jours et de jouer un peu.':'Coming very soon, for free. Just stay signed up for 14 days and play a little.','Votre adresse Google':'Your Google address','J\'ai 18 ans ou plus et j\'accepte que mon adresse serve à ce test.':'I am 18 or older and I agree to my address being used for this test.','Que devient mon adresse ?':'What happens to my address?',
+'Elle sert seulement à vous inscrire au test et à vous écrire à ce sujet. Elle est vue par <b class="nom"></b>, créateur du jeu, et par Google, qui peut la traiter hors d\'Europe (<a href="https://policies.google.com/privacy/frameworks?hl=fr" target="_blank" rel="noopener">garanties</a>). Elle est effacée au plus tard le 30 avril 2027. Vous pouvez changer d\'avis, la consulter, la corriger, la récupérer ou la faire effacer en écrivant à <b class="contact"></b>, ou vous plaindre à l\'<a href="https://www.autoriteprotectiondonnees.be/citoyen/agir/introduire-une-plainte" target="_blank" rel="noopener">Autorité de protection des données</a>.':'It is only used to sign you up for the test and to write to you about it. It is seen by <b class="nom"></b>, creator of the game, and by Google, which may process it outside Europe (<a href="https://policies.google.com/privacy/frameworks?hl=en" target="_blank" rel="noopener">safeguards</a>). It is deleted by April 30, 2027 at the latest. You can change your mind, or view, correct, retrieve or delete it, by writing to <b class="contact"></b>, or file a complaint with the <a href="https://www.dataprotectionauthority.be/citizen" target="_blank" rel="noopener">Belgian Data Protection Authority</a>.',
+'Maquette : mettez une fausse adresse, rien n\'est envoyé.':'Demo: use a fake address, nothing is sent.','Je participe':'Count me in','Non merci':'No thanks','Vérifiez votre adresse.':'Please check your address.','Cochez la case pour participer.':'Tick the box to take part.','À bientôt sur Android !':'See you soon on Android!','Merci pour votre avis !':'Thanks for your feedback!','Vous recevrez un e-mail à l\'ouverture du test.':'You\'ll get an email when the test opens.','Maquette : rien n\'a été envoyé ni gardé.':'Demo: nothing was sent or kept.','Continuer à jouer':'Keep playing',
+// nom du joueur. Même ordre que NAMES ; Hibou et Chouette donnent tous deux « owl », d'où Night Owl.
+'Tortue':'Turtle','Loutre':'Otter','Dauphin':'Dolphin','Crabe':'Crab','Mouette':'Seagull','Pieuvre':'Octopus','Morse':'Walrus','Toucan':'Toucan','Perroquet':'Parrot','Flamant':'Flamingo','Renard':'Fox','Panda':'Panda','Koala':'Koala','Hérisson':'Hedgehog','Écureuil':'Squirrel','Chouette':'Owl','Lama':'Llama','Tigre':'Tiger','Homard':'Lobster','Pélican':'Pelican','Pingouin':'Penguin','Hibou':'Night Owl','Lynx':'Lynx','Colibri':'Hummingbird','Papillon':'Butterfly','Coccinelle':'Ladybug','Castor':'Badger','Hippocampe':'Seahorse','Girafe':'Giraffe','Zèbre':'Zebra',
+'Rapide':'Swift','Agile':'Nimble','Habile':'Clever','Tranquille':'Calm','Magique':'Magic','Sage':'Wise','Célèbre':'Famous','Invincible':'Invincible','Solide':'Sturdy','Tenace':'Plucky','Espiègle':'Cheeky','Fantastique':'Fantastic','Drôle':'Funny','Sublime':'Splendid','Acrobate':'Acrobatic','Intrépide':'Fearless','Téméraire':'Daring','Magnifique':'Magnificent','Volcanique':'Volcanic','Électrique':'Electric','Comique':'Comical','Aimable':'Friendly','Unique':'Unique','Pirate':'Pirate','Nomade':'Wandering','Exotique':'Exotic','Zen':'Zen','Mystique':'Mystic','Héroïque':'Heroic','Énergique':'Energetic',
+'Joueur mystère':'Mystery Player','Bienvenue !':'Welcome!','Votre nom de joueur':'Your player name','Voici votre nom de joueur :':'Here\'s your player name:','Nouveau : vous pouvez le composer vous-même.':'New: you can now make your own.','Il reste sur votre téléphone, sauf si vous publiez un score au classement.':'It stays on your phone unless you publish a score on the leaderboard.','Jouer avec ce nom':'Play with this name','✏️ Changer de nom':'✏️ Change name',
+'✏️ Mon nom de joueur':'✏️ My player name','Touchez un animal et un adjectif. Le jeu ajoute un numéro.':'Tap an animal and a word to go with it. The game adds a number.','Animal':'Animal','Adjectif':'Adjective','Choisir ce nom':'Use this name','🎲 Au hasard':'🎲 Surprise me','Garder mon nom':'Keep my name','Changer de nom':'Change name',
+// classement
+'Votre score n\'est publié que si vous le voulez, sous un nom de jeu fait de mots proposés, jamais le vôtre.':'Your score is only published if you want it to be, under a made-up player name, never your own.',
+'Un instant…':'One moment…','Votre score : <b>{0} points</b>. Publiez-le pour voir votre place.':'Your score: <b>{0} points</b>. Publish it to see your rank.','Les autres joueurs le verront sous le nom « {0} ».':'Other players will see it under the name “{0}”.','Publier mon score':'Publish my score','{0} joueur{1} aujourd\'hui':'{0} player{1} today','Personne n\'a encore publié son score.':'Nobody has published a score yet.','Le classement n\'a pas répondu.':'The leaderboard didn\'t answer.','Réessayer':'Try again','Vous':'You',
+'{0}, vous êtes à la':'{0}, you\'re in','{0} place':'{0} place','sur {0} joueur{1}, avec {2} points':'out of {0} player{1}, with {2} points','Il vous manquait {0} points pour gagner une place.':'You were {0} points short of moving up a place.','Meilleur score du jour, bravo !':'Best score of the day, well done!','Premier score du jour, bravo !':'First score of the day, well done!','🧪 Exemple : les autres joueurs sont inventés.':'🧪 Example: the other players are made up.','Voir plus de joueurs':'See more players','Autour de vous':'Around you','Les {0} meilleurs':'Top {0}','Le classement repart de zéro chaque jour.':'The leaderboard starts over every day.',
+// voisins
+'Biscuit le chat':'Biscuit the cat','Malo le maçon':'Malo the builder','Awa la pêcheuse':'Awa the fisherwoman','La tortue':'The turtle','Zoé la gardienne':'Zoé the lighthouse keeper','Maman':'Mom','Papi Jo le boulanger':'Grandpa Jo the baker','Lila la plongeuse':'Lila the diver','Rosa la jardinière':'Rosa the gardener','Théo le musicien':'Théo the musician','Inès la pilote':'Inès the pilot','Papa':'Dad','Suna la veilleuse':'Suna the lantern keeper','Elio l\'astronome':'Elio the astronomer','Oscar le facteur':'Oscar the mailman','Mei et ses cerfs-volants':'Mei and her kites','Mamie':'Grandma','Basile le capitaine':'Basile the captain','Nour la savante':'Nour the scientist','Iris la peintre':'Iris the painter','Le baleineau':'The baby whale',
+'Une poule':'A hen','Un chien':'A dog','Une chèvre':'A goat','Un perroquet':'A parrot','Un mouton':'A sheep','Un lapin':'A rabbit','Un cochon':'A pig','Une vache':'A cow','Un cheval':'A horse','Un flamant rose':'A flamingo','Un hérisson':'A hedgehog','Un renard':'A fox','Un écureuil':'A squirrel','Une chouette':'An owl','Un koala':'A koala','Un cerf':'A deer','Une grenouille':'A frog','Un ours':'A bear','Un loup':'A wolf','Une chauve-souris':'A bat','Un panda':'A panda','Un raton laveur':'A raccoon','Un hamster':'A hamster','Un paon':'A peacock','Un tigre':'A tiger','Un éléphant':'An elephant','Un dromadaire':'A camel','Une girafe':'A giraffe','Un manchot':'A penguin','Un canard':'A duck','Une pieuvre':'An octopus','Un crocodile':'A crocodile','Un dauphin':'A dolphin','Un calamar':'A squid','Un poisson-lune':'A pufferfish','Un poisson-clown':'A clownfish','Un requin':'A shark','Un escargot':'A snail','Un serpent':'A snake',
+'🛟 {0} attend au quai : le passage est sous l\'eau !':'🛟 {0} is waiting at the dock: the path is under water!','{0} {1} attend : il manque {2} !':'{0} {1} is waiting: {2} to go!',' lanternes':' lanterns',' perles':' pearls','une lanterne':'1 lantern','une perle':'1 pearl','{0} arrive dans {1} marée{2}':'{0} arrives in {1} tide{2}','. Allumez les lanternes !':'. Light the lanterns!','. Trouvez les perles !':'. Find the pearls!','. Gardez son passage au sec !':'. Keep the path dry!',
+// histoire
+'La mer a emporté le village. Il ne reste que la maison de Nina.':'The sea has swept the village away. Only Nina\'s house is left.',
+'Ses voisins dérivent au large. Pour les sauver, gardez au sec le passage entre le quai et la maison !':'Her neighbors are drifting out at sea. To save them, keep the path between the dock and the house dry!',
+'Premier sauvé : Biscuit, le chat de Nina ! Quand vos digues tiennent, les radeaux arrivent.':'First one saved: Biscuit, Nina\'s cat! When your seawalls hold, the rafts come in.',
+'Malo le maçon débarque avec ses rochers. La mer ne peut pas les casser !':'Malo the builder comes ashore with his rocks. The sea can\'t break them!',
+'Awa la pêcheuse a sauvé sa pompe. Avec elle, on peut assécher l\'île !':'Awa the fisherwoman saved her pump. Now we can dry out the island!',
+'La tortue rapporte des mangroves. Leurs racines arrêtent les vagues.':'The turtle brings back mangroves. Their roots stop the waves.',
+'Zoé rallume le phare. Tout au loin, quelqu\'un fait signe… Maman ?':'Zoé lights the lighthouse again. Far away, someone is waving… Mom?',
+'Maman est rentrée ! Nina ne la lâche plus.':'Mom is home! Nina won\'t let go of her.',
+'Le village revit grâce à vous ! Mais au loin, une autre île appelle à l\'aide…':'The village is alive again thanks to you! But far away, another island is calling for help…',
+'Cap sur l\'île Corail ! Ici, plusieurs maisons tiennent encore. Protégez-les toutes !':'Off to Coral Island! Several houses are still standing here. Protect them all!',
+'Lila la plongeuse connaît les crabes. Pris dans une digue, ils rendent service !':'Lila the diver knows all about crabs. Catch one in a seawall and it will do you a favor!',
+'Rosa replante l\'île Corail. Là où il y a des racines, le sable reste.':'Rosa is replanting Coral Island. Where there are roots, the sand stays.',
+'Théo joue plus fort que la vague géante ! Toute l\'île danse.':'Théo plays louder than the giant wave! The whole island is dancing.',
+'Depuis son avion, Inès a vu un dernier radeau. À bord : Papa !':'From her plane, Inès spotted one last raft. On board: Dad!',
+'Papa est là ! La famille de Nina est enfin réunie.':'Dad is here! Nina\'s family is together at last.',
+'Un pont relie les deux îles. Et tout au large, une troisième lumière clignote…':'A bridge joins the two islands. And far out at sea, a third light is blinking…',
+'Voici l\'île aux Lanternes ! Mais tout est éteint. Sans lumière, les radeaux se perdent dans la nuit.':'Welcome to Lantern Island! But everything is dark. Without light, the rafts get lost in the night.',
+'Suna veille sur les lanternes. Une digue bien formée, et la flamme repart !':'Suna watches over the lanterns. One good seawall and the flame is back!',
+'Elio l\'astronome compte les étoiles filantes. Certaines tombent sur le sable !':'Elio the astronomer counts shooting stars. Some of them land on the sand!',
+'Oscar le facteur apporte une lettre : « J\'arrive, gardez les lampes allumées. » C\'est l\'écriture de Mamie !':'Oscar the mailman brings a letter: “I\'m on my way, keep the lights on.” That\'s Grandma\'s handwriting!',
+'Mei accroche des lampions à ses cerfs-volants. On les voit de très loin !':'Mei hangs paper lanterns on her kites. You can see them from miles away!',
+'Mamie a suivi les lumières jusqu\'ici ! C\'est elle qui avait allumé la toute première lanterne.':'Grandma followed the lights all the way here! She was the one who lit the very first lantern.',
+'Les trois îles brillent dans la nuit. Et là, sous les vagues, une lumière bleue répond…':'The three islands glow in the night. And there, under the waves, a blue light answers…',
+'La lumière, c\'était elle : une baleine grande comme une île ! Elle a perdu son petit, et ses perles pour l\'appeler.':'The light was hers: a whale as big as an island! She has lost her baby, and the pearls she needs to call him.',
+'Basile a parcouru toutes les mers. Il connaît le chant qui réunit les baleines.':'Basile has sailed every sea. He knows the song that brings whales together.',
+'Nour écoute la baleine respirer. Son souffle fait voler les blocs !':'Nour listens to the whale breathe. Her breath sends the blocks flying!',
+'Iris peint une perle géante sur la voile. Au large, une petite voix répond…':'Iris paints a giant pearl on the sail. Out at sea, a tiny voice answers…',
+'Le baleineau est revenu ! Sa maman s\'agitait en le cherchant : voilà pourquoi la mer montait.':'The baby whale is back! His mom was thrashing about looking for him: that\'s why the sea kept rising.',
+'La mer s\'apaise enfin, et les quatre îles sont en fête. Merci d\'avoir sauvé tout le monde !':'The sea is calm at last, and all four islands are celebrating. Thank you for saving everyone!',
+'Touchez pour continuer':'Tap to continue',
+// carte et village
+'Niveau {0}':'Level {0}',', vague géante':', giant wave',', {0} étoile{1}':', {0} star{1}','Aller au niveau {0} ?':'Go to level {0}?','Y aller':'Go','Chapitre 2 · L\'île Corail':'Chapter 2 · Coral Island','Chapitre 3 · L\'île aux Lanternes':'Chapter 3 · Lantern Island','Chapitre 4 · L\'île Baleine':'Chapter 4 · Whale Island','Niveaux libres':'Free play levels','Revoir l\'histoire du niveau {0}':'Replay the story from level {0}','Revoir le début de l\'histoire':'Replay the start of the story','Histoire à découvrir':'Story to discover',
+'Record : {0} sauvé{1}':'Best: {0} saved','Combien en sauverez-vous ?':'How many will you save?','Jouer à la marée sans fin ?':'Play Endless tide?',
+'Les fleurs':'The flowers','La cabane de Biscuit':'Biscuit\'s house','Le poulailler':'The henhouse','La maison de Malo':'Malo\'s house','Le puits':'The well','Les palmiers':'The palm trees','La maison d\'Awa':'Awa\'s house','Le ponton et la barque':'The pier and the boat','Le moulin':'The windmill','Le bassin de la tortue':'The turtle\'s pond','Le marché':'The market','La balançoire':'The swing','La fontaine':'The fountain','La fête du village':'The village fair','Le four de Papi Jo':'Grandpa Jo\'s oven','Le hamac':'The hammock','Le jardin de Rosa':'Rosa\'s garden','Le récif de Lila':'Lila\'s reef','Le kiosque à musique':'The bandstand','L\'avion d\'Inès':'Inès\'s plane','La maison de Papa':'Dad\'s house','Le grand pont':'The big bridge','Les lampions':'The paper lanterns','L\'observatoire d\'Elio':'Elio\'s observatory','La poste d\'Oscar':'Oscar\'s post office','L\'étang aux lucioles':'The firefly pond','Les cerfs-volants de Mei':'Mei\'s kites','Le salon de thé de Suna':'Suna\'s tea house','La maison de Mamie':'Grandma\'s house','La grande lanterne':'The great lantern','La mare aux perles':'The pearl pond','La maison de Basile':'Basile\'s house','Le geyser':'The geyser','La station de Nour':'Nour\'s station','Les palmiers bleus':'The blue palm trees','L\'atelier d\'Iris':'Iris\'s studio','Le bateau de Basile':'Basile\'s boat','La baleine et son petit':'The whale and her baby',
+'Corail':'Coral','Lanternes':'Lanterns','Baleine':'Whale','{0} dans {1} ⭐':'{0} in {1} ⭐','Village complet, bravo !':'Village complete, well done!','Construit : {0} !':'Built: {0}!','{0} nouveautés':'{0} new things','Gagnez des étoiles pour construire.':'Earn stars to build.',
+// tutoriel
+'1/4 · Glissez la pièce sur les cases qui clignotent. Une ligne ou une colonne pleine forme une digue et repousse la mer.':'1/4 · Drag the piece onto the flashing squares. A full row or column forms a seawall and pushes the sea back.',
+'2/4 · Les pointillés rouges annoncent la prochaine vague. Posez vos blocs dessus pour protéger le sable.':'2/4 · The red dotted squares show where the next wave will hit. Put your blocks on them to protect the sand.',
+'3/4 · La marée monte tous les 3 coups. Gardez le village 🏠 au sec jusqu\'à la dernière marée du niveau. Touchez une pièce pour la tourner.':'3/4 · The tide rises every 3 moves. Keep the village 🏠 dry until the last tide of the level. Tap a piece to turn it.',
+'4/4 · 🌤️ Mode calme : sans chrono. ⛈️ Mode tempête : si le temps est écoulé, la marée arrive et vos pièces changent ; score ×2. En haut : son, musique, tuto (?) et recommencer (↻).':'4/4 · 🌤️ Calm mode: no timer. ⛈️ Storm mode: when time runs out, the tide comes in and your pieces change; score ×2. At the top: sound, music, help (?) and restart (↻).',
+'Ligne complète ! Ses blocs forment une digue puis disparaissent : la place se libère pour de nouvelles pièces, la mer recule et vous gagnez des points. Cela marche aussi avec une colonne. Avec 4 blocs de même couleur, l\'effet est doublé !':'Full line! Its blocks form a seawall, then disappear: that makes room for new pieces, the sea pulls back and you score points. It works with a column too. With 4 blocks of the same color, the effect is doubled!',
+'La vague a cassé les blocs posés sur les pointillés, mais le sable dessous est sauvé.':'The wave broke the blocks on the dotted squares, but the sand underneath is safe.',
+'Jouer':'Play','Suivant':'Next','Passer le tuto':'Skip tutorial','Posez la pièce sur les cases qui clignotent.':'Put the piece on the flashing squares.','La pièce ne rentre pas ici.':'The piece doesn\'t fit here.',
+// défis
+'🤝 Défier un ami':'🤝 Challenge a friend','Vous jouez une île.':'You play an island.','Vous envoyez un lien à la personne de votre choix, par WhatsApp, SMS ou e-mail.':'You send a link to anyone you like, by WhatsApp, text or email.','Elle touche le lien, joue la même île et peut vous renvoyer son score.':'They tap the link, play the same island and can send you their score back.','Pas de compte à créer, ni pour vous ni pour votre ami.':'No account needed, for you or your friend.','Jouer mon île':'Play my island','Retour':'Back','Commencer un nouveau défi ?':'Start a new challenge?','Commencer':'Start',
+'Les défis':'Challenges','Défi du jour :':'Daily challenge:','la même île et les mêmes pièces pour tout le monde. Un essai par jour.':'the same island and the same pieces for everyone. One try per day.','Entre amis :':'With friends:','jouez une île, puis envoyez-la par message à la personne de votre choix.':'play an island, then send it in a message to anyone you like.','🌙 Finir le défi d\'hier':'🌙 Finish yesterday\'s challenge','📅 Mon résultat du jour':'📅 My result today','📅 Reprendre le défi du jour':'📅 Resume the daily challenge','📅 Jouer le défi du jour':'📅 Play the daily challenge','🤝 Reprendre le défi entre amis':'🤝 Resume the friend challenge',
+'Vous gagnez !':'You win!','Votre ami gagne cette fois !':'Your friend wins this time!','Égalité parfaite !':'A perfect tie!','📤 Envoyer le défi à un ami':'📤 Send the challenge to a friend','📤 Renvoyer mon score à mon ami':'📤 Send my score back to my friend','J\'ai marqué {0} points sur Sauve ton île 🏝️':'I scored {0} points on Save Your Island 🏝️','Fais mieux que moi, sur la même île !':'Beat my score on the same island!','Compare avec ton score !':'How does yours compare?','Lien copié !':'Link copied!','Copiez ce message':'Copy this message','Collez-le dans un message à la personne de votre choix.':'Paste it into a message to anyone you like.','Puis envoyez-le à votre ami.':'Then send it to your friend.','Message à envoyer':'Message to send',
+'Votre ami vous répond':'Your friend is replying','📤 À qui l\'envoyer ?':'📤 Who should get it?','Son téléphone lui propose ses applis, et il vous choisit :':'Their phone shows their apps, and they pick you:','Votre téléphone propose vos applis, et vous choisissez la personne :':'Your phone shows your apps, and you pick the person:','SMS':'Text','E-mail':'Email','Le message, avec le lien du défi :':'The message, with the challenge link:','🧪 Exemple : rien ne part d\'ici. Le lien marchera quand le jeu aura son adresse publique.':'🧪 Example: nothing is sent from here. The link will work once the game has its public address.','👀 Recevoir sa réponse':'👀 Get their reply','👀 Jouer à la place de mon ami':'👀 Play as my friend',
+'Ce lien ne marche pas':'This link doesn\'t work','Il est incomplet ou d\'une autre version du jeu. Demandez-en un nouveau à votre ami.':'It\'s incomplete or from another version of the game. Ask your friend for a new one.','Un peu de patience !':'Not so fast!','Ce défi n\'est pas encore ouvert chez vous. Touchez de nouveau le lien demain.':'This challenge isn\'t open where you are yet. Tap the link again tomorrow.','Vous :':'You:','· Votre ami :':'· Your friend:','🔁 Revanche sur une nouvelle île':'🔁 Rematch on a new island','Un ami vous défie !':'A friend is challenging you!','Score à battre :':'Score to beat:','Même île, mêmes pièces, un seul essai.':'Same island, same pieces, only one try.','Relever le défi':'Accept the challenge','Remplacer votre défi en cours ?':'Replace your current challenge?','Remplacer':'Replace',
+'Revenir aux niveaux':'Back to levels','🤝 Défi':'🤝 Duel','Défi du {0}':'{0} challenge','Île sauvée !':'Island saved!','🌊 {0} marée{1} sur {2}':'🌊 {0} tide{1} out of {2}','Score : {0}':'Score: {0}','Et vous, quel score ?':'What\'s your score?','Résultat du défi du jour':'Daily challenge result','Nouvelle île demain !':'New island tomorrow!','Appuyez longuement sur l\'image pour la garder.':'Press and hold the picture to save it.','Votre partie en cours sera perdue.':'Your current game will be lost.','Continuer ma partie':'Keep playing my game',
+// messages pendant la partie
+'🌟 Étoile attrapée : double effet !':'🌟 Star caught: double effect!','✨ Digue d\'une couleur : double effet !':'✨ One-color seawall: double effect!','Double digue ! La mer recule.':'Double seawall! The sea pulls back.','Digue ! La mer recule.':'Seawall! The sea pulls back.',' La mangrove repousse 🌳':' The mangrove grows back 🌳','🦪 Coquillage ouvert ! Encore une digue pour la perle.':'🦪 Shell open! One more seawall to get the pearl.','⚪ Perle trouvée ! Encore {0}.':'⚪ Pearl found! {0} to go.','⚪ Toutes les perles brillent : le radeau peut accoster !':'⚪ All the pearls are shining: the raft can land!','🏮 Lanterne allumée ! Encore {0}.':'🏮 Lantern lit! {0} to go.','🏮 Tout est allumé : le radeau voit l\'île !':'🏮 All the lanterns are lit: the raft can see the island!',
+'Plus de place : utilisez la pompe !':'No room left: use the pump!','Plus de place : appelez Biscuit !':'No room left: call Biscuit!','Plus de place ! Touchez la pompe, puis une zone inondée.':'No room left! Tap the pump, then a flooded area.','🐾 Biscuit rapporte de nouvelles pièces !':'🐾 Biscuit fetches new pieces!','🦀 Attrapé ! {0} vous aidera une fois de plus.':'🦀 Got it! {0} will help you one more time.','La vague géante est trop forte pour le phare !':'The giant wave is too strong for the lighthouse!','💡 Zoé calme la mer : la prochaine marée ne touchera rien.':'💡 Zoé calms the sea: the next tide won\'t touch anything.','Malo a besoin d\'une case de sable libre.':'Malo needs a free sand square.','Rien à pomper : votre île est au sec.':'Nothing to pump: your island is dry.',
+'🛟 {0} est à l\'abri ! {1} sauvé{2}':'🛟 {0} is safe! {1} saved',' · {0} peut encore aider.':' · {0} can help again.',' !':'!','🌳 Une mangrove a arrêté sa dernière vague.':'🌳 A mangrove has stopped its last wave.','🌳 La mangrove a arrêté la vague !':'🌳 The mangrove stopped the wave!','💨 La baleine a soufflé : la colonne est libre !':'💨 The whale has blown: the column is clear!','💨 La baleine va souffler dans cette colonne !':'💨 The whale is about to blow through this column!','🌊 La vague géante arrive ! Protégez le village.':'🌊 The giant wave is coming! Protect the village.','Touchez une case libre : la mer ne casse pas un rocher.':'Tap a free square: the sea can\'t break a rock.',
+'⛈️ Mode tempête : chrono et score ×2.':'⛈️ Storm mode: timer and score ×2.','🌤️ Mode calme : sans chrono.':'🌤️ Calm mode: no timer.','Passer en mode calme ?':'Switch to calm mode?','Passer en mode tempête ?':'Switch to storm mode?','Recommencer la partie ?':'Restart the game?','Recommencer le niveau ?':'Restart the level?','Recommencer':'Restart',
+'Où ?':'Where?','Pompe':'Pump','Pompe d\'Awa, reste {0}':'Awa\'s pump, {0} left','Rocher':'Rock','Phare':'Light','Pièces':'Pieces','{0} : {1}, reste {2}':'{0}: {1}, {2} left','changer les pièces':'swap the pieces','poser un rocher':'place a rock','calmer la prochaine marée':'calm the next tide',
+// fin de partie
+'Plus de place pour vos pièces':'No room left for your pieces','Le village est sous l\'eau':'The village is under water','Sauvetage réussi !':'Rescue complete!','{0} voisin{1} sauvé{2} !':'{0} neighbor{1} saved!','Personne n\'a pu accoster.':'Nobody made it ashore.','🏆 Nouveau record !':'🏆 New record!','Record : {0}':'Best: {0}','{0} marées · Score : {1}':'{0} tides · Score: {1}',
+'{0} est à l\'abri':'{0} is safe','Arrivée à l\'heure':'Landed on time','{0} marée{1} de retard':'{0} tide{1} late','Score {0} : objectif {1}':'Score {0}: goal {1}','Score {0}, il fallait {1}':'Score {0}, you needed {1}','Trésor de la mer !':'Treasure from the sea!','Score final : {0}':'Final score: {0}','est à l\'abri !':'is safe!','attend encore au large.':'is still waiting out at sea.','Défi entre amis':'Friend challenge','Votre ami : {0}':'Your friend: {0}','Niveau suivant':'Next level','🗺️ Retour aux niveaux':'🗺️ Back to levels',
+// mode essai (page privée)
+'🧪 Prochaine marée : la dernière du niveau.':'🧪 Next tide: the last of the level.','Choisissez un niveau. Votre vraie partie est gardée à part.':'Pick a level. Your real game is kept separately.','⏭ Niveau suivant':'⏭ Next level','🏁 Gagner ce niveau':'🏁 Win this level','🌊 Aller à la dernière marée':'🌊 Go to the last tide','🎬 Tout revoir depuis le début':'🎬 Start over from the beginning','↩️ Quitter l\'essai':'↩️ Leave test mode'};
+</script>
+<script>
+// Langue : les textes restent écrits en français dans le code, DICO (plus haut) donne l'anglais.
+// T('texte') ou T`texte ${valeur}` traduit une phrase ; tr(zone) traduit d'un coup les textes fixes d'un morceau de page.
+// ile-langue est rangée dès la première ouverture : les joueurs d'avant la version anglaise restent en français, quel que soit leur téléphone.
+let lang='fr';
+try{lang=localStorage.getItem('ile-langue')||(localStorage.getItem('ile-tuto')||/^fr/i.test(navigator.language)?'fr':'en');localStorage.setItem('ile-langue',lang)}catch(e){if(!/^fr/i.test(navigator.language))lang='en'}
+const EN=()=>lang==='en';
+const T=(s,...v)=>{
+  const fr=s.raw?s.reduce((a,x,i)=>a+`{${i-1}}`+x):s,out=EN()&&DICO[fr.replace(/\u00a0/g,' ')]||fr;
+  return s.raw?out.replace(/\{(\d)\}/g,(_,i)=>v[i]):out;
+};
+// texte français de chaque morceau déjà traduit, pour pouvoir revenir en arrière
+const FR=new WeakMap();
+function tr(root){
+  const one=(node,name,text,put)=>{
+    const known=FR.get(node)||{},fr=known[name]?.shown===text?known[name].fr:text,key=fr.trim();if(!key)return;
+    const shown=fr.replace(key,()=>T(key));known[name]={fr,shown};FR.set(node,known);if(shown!==text)put(shown);
+  };
+  const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  for(let n;n=walk.nextNode();)if(!/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.tagName))one(n,'text',n.nodeValue,x=>n.nodeValue=x);
+  for(const a of['aria-label','placeholder','alt'])for(const e of root.querySelectorAll(`[${a}]`))one(e,a,e.getAttribute(a),x=>e.setAttribute(a,x));
+}
+function applyLang(){document.documentElement.lang=lang;document.title=T('Sauve ton île');tr(document.body)}
+const otherLang=()=>EN()?'🌐 Français':'🌐 English';
+function setLang(){
+  lang=EN()?'fr':'en';try{localStorage.setItem('ile-langue',lang)}catch(e){}
+  applyLang();$('msg').textContent=S.tut||S.over?'':raftText();render();
+}
 const N=9,V=40,W=-1,R=7,M=8,CRAB=10,STAR=11,LAMP=12,SHELL=13,ROOTS=3;
 const COLORS=['#f4845f','#7cb518','#9d4edd','#ef476f','#f9a620'];
 const SHAPES=['#','##','#|#','###','#|#|#','##|#.','##|.#','#.|##','.#|##','##|##','###|.#.','####','#|#|#|#','###|#..','#|#|##'];
@@ -432,11 +582,11 @@ const tension=()=>!S||S.tut||S.over?0:Math.min(1,Math.max(S.tides/goalTides(),st
 let storm=false;
 const limit=()=>Math.max(20,36-S.level);
 function tideText(){
-  const left=3-S.moves%3,wait=!S.tut&&stuck()&&(canPump()||canHelp()),who=canPump()?'pompez':'appelez Biscuit';
+  const left=3-S.moves%3,wait=!S.tut&&stuck()&&(canPump()||canHelp()),who=T(canPump()?'pompez':'appelez Biscuit');
   // plus de place : le chrono attend que le joueur pompe, et on le dit
-  $('tide').textContent=wait?(storm?`⏸ Pause : ${who} !`:`Plus de place : ${who} !`):`🌊 Marée dans ${left} coup${left>1?'s':''}`+(storm?` · ⏱ ${S.time??limit()} s`:'');
+  $('tide').textContent=wait?(storm?T`⏸ Pause : ${who} !`:T`Plus de place : ${who} !`):T`🌊 Marée dans ${left} coup${left>1?'s':''}`+(storm?` · ⏱ ${S.time??limit()} s`:'');
   $('tide').classList.toggle('giant',giantNext()&&!wait);
-  if(giantNext()&&!wait)$('tide').textContent=`${SIDES[S.giant][0]} Vague : ${left} coup${left>1?'s':''}`+(storm?` · ⏱ ${S.time??limit()} s`:'');
+  if(giantNext()&&!wait)$('tide').textContent=T`${SIDES[S.giant][0]} Vague : ${left} coup${left>1?'s':''}`+(storm?` · ⏱ ${S.time??limit()} s`:'');
   $('tide').classList.toggle('hurry',storm&&S.time<=5&&!wait);
   $('tide').classList.toggle('wait',wait);
 }
@@ -445,7 +595,7 @@ setInterval(()=>{
   S.time=(S.time??limit())-1;
   if(S.time>0){if(S.time<=5)sound('tourne');tideText();return}
   if(drag)stopDrag();
-  sel=-1;S.moves+=3-S.moves%3;S.hand=[piece(),piece(),piece()];$('msg').textContent='⏱ Trop tard : marée et nouvelles pièces !';
+  sel=-1;S.moves+=3-S.moves%3;S.hand=[piece(),piece(),piece()];$('msg').textContent=T('⏱ Trop tard : marée et nouvelles pièces !');
   flood();checkStuck();if(S.over)sound(S.won?'gagne':'perdu',.6);render();
 },1000);
 const $=id=>document.getElementById(id);
@@ -592,14 +742,15 @@ const NEWS=[
   {lvl:37,on:'lamps',who:'elio',icon:'🌟',title:'Les étoiles filantes',text:'Elio les a vues venir : de temps en temps, une étoile tombe sur le sable. Elle compte dans les lignes, et la digue qui la prend a un double effet.'},
   {lvl:46,on:'shells',icon:'🦪',title:'Les perles de lumière',text:'Une digue qui passe par un coquillage l\'ouvre. Une deuxième digue prend sa perle, et la case se libère. Il faut toutes les perles pour que le radeau accoste. La mer ne casse pas les coquillages.'},
   {lvl:52,on:'shells',who:'nour',icon:'💨',title:'Le souffle de la baleine',text:'Toutes les 3 marées, la baleine souffle dans une colonne annoncée par 💨 : à la marée suivante, tous les blocs de cette colonne s\'envolent. Profitez-en pour faire de la place !'}];
-const GIANT=side=>`Elle arrive ${side} à la dernière marée. Il faut ${STOP} blocs l'un derrière l'autre pour l'arrêter, ou un rocher. Protégez le village 🏠.`;
+const GIANT=side=>T`Elle arrive ${side} à la dernière marée. Il faut ${STOP} blocs l'un derrière l'autre pour l'arrêter, ou un rocher. Protégez le village 🏠.`;
 const seen={};
 const wasSeen=n=>{try{return seen[n]||!!store.getItem('ile-vu-'+n)}catch(e){return seen[n]}};
 const markSeen=n=>{seen[n]=true;try{store.setItem('ile-vu-'+n,'1')}catch(e){}};
 function openCard(html,buttons){
   if(drag)stopDrag();
-  const box=$('box');box.innerHTML=html;
-  for(const[label,action]of buttons){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{$('card').style.display='none';action?.()};box.appendChild(b)}
+  const box=$('box');box.innerHTML=html;tr(box);
+  // data-fr : le texte français du bouton, sur lequel s'appuient appli.js et le reste du code
+  for(const[label,action]of buttons){const b=document.createElement('button');b.dataset.fr=label;b.textContent=T(label);b.onclick=()=>{$('card').style.display='none';action?.()};box.appendChild(b)}
   // la même boîte sert à tous les écrans : sans ceci, elle s'ouvrirait déjà défilée
   $('card').style.display='flex';box.scrollTop=0;
 }
@@ -613,19 +764,19 @@ function announce(){
   if(S.endless&&!wasSeen('fin'))return openCard(`<div class="big">♾️</div><h3>Marée sans fin</h3><p>Toutes les 5 marées, un radeau arrive. Gardez le passage au sec pour qu'il accoste : un voisin sauvé sur deux vous donne un coup de main.</p><p>La mer monte de plus en plus fort. Combien en sauverez-vous ?</p>`,[['C\'est parti',()=>markSeen('fin')]]);
   const n=NEWS.find(x=>S.level>=x.lvl&&!wasSeen(x.key||x.lvl)&&!S.day&&(x.lvl!==10||S.g.includes(M))&&(!x.on||S[x.on]));
   if(n)openCard(`<div class="big">${n.who?portrait(n.who,'hero'):n.icon}</div><h3>${n.title}</h3><p>${n.text}</p>`,[['Compris',()=>{markSeen(n.key||n.lvl);announce()}]]);
-  else if(S.giant>=0&&!S.endless&&!S.told&&!S.over&&!wasSeen('vague'+S.level))openCard(`<div class="big">🌊${treasure(S.level)}🌊</div><h3>Vague géante !</h3><p>${GIANT(SIDES[S.giant][1])}</p><p>Repoussez-la pour gagner le trésor.</p>`,[['C\'est parti',()=>{S.told=true;markSeen('vague'+S.level);saveGame()}]]);
+  else if(S.giant>=0&&!S.endless&&!S.told&&!S.over&&!wasSeen('vague'+S.level))openCard(`<div class="big">🌊${treasure(S.level)}🌊</div><h3>Vague géante !</h3><p>${GIANT(T(SIDES[S.giant][1]))}</p><p>Repoussez-la pour gagner le trésor.</p>`,[['C\'est parti',()=>{S.told=true;markSeen('vague'+S.level);saveGame()}]]);
 }
 // bouton « ? » : rappel des règles débloquées
 function recap(){
   const reached=Math.max(S.level||1,savedLevel());
   const rules=[['🌊 Le but','Une ligne ou colonne pleine forme une digue, qui disparaît et repousse la mer (double effet avec 4 blocs de même couleur). La marée monte tous les 3 coups : posez des blocs sur les pointillés et gardez le village au sec jusqu\'à ce que le radeau accoste. Touchez une pièce pour la tourner.'],
     ['🌤️ ⛈️ Les modes','Calme : sans chrono. Tempête : si le temps est écoulé, la marée arrive et vos pièces changent ; score ×2.'],
-    ...NEWS.filter(x=>reached>=x.lvl).map(x=>[x.icon+' '+x.title,x.text]),
-    ...(reached>=5?[['🌊 La vague géante','Tous les 5 niveaux. '+GIANT('du côté des flèches')]]:[])];
-  openCard(`<h3>Rappel</h3><button class="soft" id="rename">👤 ${nick(myName())} · Changer</button><div class="rule">`+rules.map(([t,d])=>`<details><summary>${t}</summary>${d}</details>`).join('')+`</div><p class="small">${PRIVACY}</p>`,[...(LIVE?[]:[['🧪 Mode essai',openLab]]),['Carte et histoire',openMap],['Revoir le tuto',()=>tutorial(1)],['💬 Donner mon avis',()=>opinion()],['Fermer']]);
+    ...NEWS.filter(x=>reached>=x.lvl).map(x=>[x.icon+' '+T(x.title),x.text]),
+    ...(reached>=5?[['🌊 La vague géante',T('Tous les 5 niveaux.')+' '+GIANT(T('du côté des flèches'))]]:[])];
+  openCard(`<h3>Rappel</h3><button class="soft" id="rename">👤 ${nick(myName())} · ${T('Changer')}</button><div class="rule">`+rules.map(([t,d])=>`<details><summary>${t}</summary>${d}</details>`).join('')+`</div><p class="small">${privacy()}</p>`,[...(LIVE?[]:[['🧪 Mode essai',openLab]]),['Carte et histoire',openMap],['Revoir le tuto',()=>tutorial(1)],['💬 Donner mon avis',()=>opinion()],[otherLang(),()=>{setLang();recap()}],['Fermer']]);
   $('rename').onclick=()=>chooseName(recap);
 }
-const PRIVACY='<a href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a>';
+const privacy=()=>`<a href="${EN()?'privacy':'confidentialite'}.html" target="_blank" rel="noopener">${T('Confidentialité')}</a>`;
 // Avis du testeur : 3 questions à toucher, un mot libre, puis l'inscription au test Android.
 // RECEPTION : adresse du script reception/Code.gs. L'envoi n'est actif que sur l'adresse publique du jeu ;
 // ailleurs, comme sur la page claude.ai qui bloque les envois, c'est une maquette et rien ne part.
@@ -634,9 +785,9 @@ const LIVE=location.hostname.endsWith('.github.io');
 // APPLI : dans l'appli Android, qui sert le jeu sous la même adresse (dossier android/)
 const APPLI=!!window.Appli;
 // VERSION part avec chaque avis, au début du mot : à changer à chaque nouvelle version
-const VERSION='v0.12';
+const VERSION='v0.13';
 // REPERE : heure de la mise à jour, affichée sous le titre hors de l'adresse publique ; à changer à chaque envoi sur la page privée
-const REPERE='31/12, 19:45';
+const REPERE='01/01, 10:45';
 const ASK_AFTER=3;
 const QUESTIONS=[
   ['Alors, ce jeu ?',['😴','Bof'],['🙂','Sympa'],['🤩','J\'adore']],
@@ -657,7 +808,8 @@ const send=async data=>{
 const NAMES=[['Tortue','Loutre','Dauphin','Crabe','Mouette','Pieuvre','Morse','Toucan','Perroquet','Flamant','Renard','Panda','Koala','Hérisson','Écureuil','Chouette','Lama','Tigre','Homard','Pélican','Pingouin','Hibou','Lynx','Colibri','Papillon','Coccinelle','Castor','Hippocampe','Girafe','Zèbre'],
   ['Rapide','Agile','Habile','Tranquille','Magique','Sage','Célèbre','Invincible','Solide','Tenace','Espiègle','Fantastique','Drôle','Sublime','Acrobate','Intrépide','Téméraire','Magnifique','Volcanique','Électrique','Comique','Aimable','Unique','Pirate','Nomade','Exotique','Zen','Mystique','Héroïque','Énergique']];
 const SEEN_BY='Votre score n\'est publié que si vous le voulez, sous un nom de jeu fait de mots proposés, jamais le vôtre.';
-const nick=code=>{const[a,b,n]=String(code).split('-');return NAMES[0][a]&&NAMES[1][b]?`${NAMES[0][a]} ${NAMES[1][b]} ${n}`:'Joueur mystère'};
+// même code, même joueur : chacun lit les noms dans sa langue (« Tortue Rapide 27 », « Swift Turtle 27 »)
+const nick=code=>{const[a,b,n]=String(code).split('-'),[x,y]=[NAMES[0][a],NAMES[1][b]];return x&&y?(EN()?`${T(y)} ${T(x)}`:`${x} ${y}`)+' '+n:T('Joueur mystère')};
 const drawName=()=>[NAMES[0].length,NAMES[1].length].map(n=>Math.random()*n|0).join('-')+'-'+(10+(Math.random()*90|0));
 let nameS='';
 const myName=()=>{try{return store.getItem('ile-nom')||nameS}catch(e){return nameS}};
@@ -666,14 +818,15 @@ const setName=code=>{nameS=code;try{store.setItem('ile-nom',code)}catch(e){}};
 function hello(done){
   const next=()=>{markSeen('nom');done?.()};
   openCard(`<div class="big">👋</div><h3>${S.tut?'Bienvenue\u00a0!':'Votre nom de joueur'}</h3><p>${S.tut?'Voici votre nom de joueur\u00a0:':'Nouveau\u00a0: vous pouvez le composer vous-même.'}</p><p class="mine">${nick(myName())}</p><p class="small">Il reste sur votre téléphone, sauf si vous publiez un score au classement.</p>`,
-    [['Jouer avec ce nom',next],['✏️ Changer de nom',()=>{markSeen('nom');chooseName(done)}]]);
+    [['Jouer avec ce nom',next],['✏️ Changer de nom',()=>{markSeen('nom');chooseName(done)}],[otherLang(),()=>{setLang();hello(done)}]]);
+  $('box').lastChild.className='soft';
 }
 // done : ce qu'on affiche ensuite (le classement, le rappel, ou rien pour revenir au jeu)
 // Le joueur compose le sien : un animal et un adjectif à toucher. Le numéro reste tiré par le jeu, pour distinguer deux noms pareils.
 function chooseName(done){
-  const box=$('box'),now=myName(),pick=(nick(now)==='Joueur mystère'?drawName():now).split('-');
+  const box=$('box'),now=myName(),pick=(nick(now)===T('Joueur mystère')?drawName():now).split('-');
   openCard(`<h3>✏️ Mon nom de joueur</h3><p class="mine" aria-live="polite"></p><p class="small">Touchez un animal et un adjectif. Le jeu ajoute un numéro.</p><div class="names">${NAMES.map((words,k)=>
-    `<div role="group" aria-label="${['Animal','Adjectif'][k]}">${words.map((w,i)=>[w,i]).sort((x,y)=>x[0].localeCompare(y[0],'fr')).map(([w,i])=>`<button data-i="${i}">${w}</button>`).join('')}</div>`).join('')}</div>`,
+    `<div role="group" aria-label="${['Animal','Adjectif'][k]}">${words.map((w,i)=>[T(w),i]).sort((x,y)=>x[0].localeCompare(y[0],lang)).map(([w,i])=>`<button data-i="${i}">${w}</button>`).join('')}</div>`).join('')}</div>`,
     [['Choisir ce nom',()=>{setName(pick.join('-'));done?.()}],['🎲 Au hasard'],['Garder mon nom',done]]);
   const lists=[...box.querySelectorAll('.names>div')];
   const show=()=>{
@@ -683,24 +836,24 @@ function chooseName(done){
   // amène le mot choisi au milieu de sa liste, sans faire défiler le reste de l'écran
   const center=()=>lists.forEach(l=>{const b=l.querySelector('[aria-pressed=true]');if(b)l.scrollTop=b.offsetTop-(l.clientHeight-b.offsetHeight)/2});
   lists.forEach((l,k)=>l.onclick=e=>{const b=e.target.closest('button');if(b){pick[k]=b.dataset.i;show()}});
-  [...box.children].find(b=>b.textContent==='🎲 Au hasard').onclick=()=>{drawName().split('-').forEach((x,k)=>pick[k]=x);show();center()};
+  [...box.children].find(b=>b.dataset.fr==='🎲 Au hasard').onclick=()=>{drawName().split('-').forEach((x,k)=>pick[k]=x);show();center()};
   box.lastChild.className='soft';
   show();center();
 }
-const ordinal=n=>n===1?'1re':n+'e';
-const boardRow=([n,name,score,me])=>`<li class="${me?'me':''}"><b>${['🥇','🥈','🥉'][n-1]||n}</b><span>${me?'Vous · ':''}${nick(name)}</span><b>${pts(score)}</b></li>`;
+const ordinal=n=>EN()?n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th'):n===1?'1re':n+'e';
+const boardRow=([n,name,score,me])=>`<li class="${me?'me':''}"><b>${['🥇','🥈','🥉'][n-1]||n}</b><span>${me?T('Vous')+' · ':''}${nick(name)}</span><b>${pts(score)}</b></li>`;
 // d.envoi : numéro tiré au hasard, qui permet de renvoyer le même score sans le compter deux fois et de retrouver sa ligne
 // publish est vrai dès que le joueur a publié son score du jour ; avant, on demande seulement les 10 meilleurs
-const podium=(rows)=>`<ol class="podium">${rows.slice(0,3).map(([n,name,score,me],k)=>`<li class="o${k+1} p${n}${me?' me':''}"><span>${me?'Vous':nick(name).replace(/ \d+$/,'')}</span><i>${['🥇','🥈','🥉'][n-1]}<b>${pts(score)}</b></i></li>`).join('')}</ol>`;
+const podium=(rows)=>`<ol class="podium">${rows.slice(0,3).map(([n,name,score,me],k)=>`<li class="o${k+1} p${n}${me?' me':''}"><span>${me?T('Vous'):nick(name).replace(/ \d+$/,'')}</span><i>${['🥇','🥈','🥉'][n-1]}<b>${pts(score)}</b></i></li>`).join('')}</ol>`;
 async function look(d){
   const box=$('box');
-  openCard(`<h3>🏆 Classement du jour</h3><div class="wait"><p>Un instant…</p></div><p>Votre score : <b>${pts(d.score)} points</b>. Publiez-le pour voir votre place.</p><p class="small">Les autres joueurs le verront sous le nom «\u00a0${nick(myName())}\u00a0». ${PRIVACY}</p>`,[['Publier mon score',()=>ranking(d,true)],['Changer de nom',()=>chooseName(()=>ranking(d))],['Fermer']]);
+  openCard(`<h3>🏆 Classement du jour</h3><div class="wait"><p>Un instant…</p></div><p>${T`Votre score : <b>${pts(d.score)} points</b>. Publiez-le pour voir votre place.`}</p><p class="small">${T`Les autres joueurs le verront sous le nom «\u00a0${nick(myName())}\u00a0».`} ${privacy()}</p>`,[['Publier mon score',()=>ranking(d,true)],['Changer de nom',()=>chooseName(()=>ranking(d))],['Fermer']]);
   const zone=box.querySelector('.wait');let a;
   // un script de réception plus ancien refuse cette lecture : on peut quand même publier
   try{a=LIVE?await send({type:'defi',jour:d.day,voir:true}):sampleBoard(d,true)}catch(e){}
   if(!zone.isConnected)return;
   if(!a||!a.haut)zone.remove();
-  else zone.innerHTML=a.total?podium(a.haut)+`<p class="small">${a.total} joueur${a.total>1?'s':''} aujourd'hui</p>`:'<p>Personne n\'a encore publié son score.</p>';
+  else zone.innerHTML=a.total?podium(a.haut)+`<p class="small">${T`${a.total} joueur${a.total>1?'s':''} aujourd'hui`}</p>`:`<p>${T('Personne n\'a encore publié son score.')}</p>`;
 }
 async function ranking(d,publish=d.sent){
   if(!publish)return look(d);
@@ -715,19 +868,20 @@ async function ranking(d,publish=d.sent){
   }catch(e){}
   if(!zone.isConnected)return;
   if(!a||!a.haut){
-    zone.textContent='Le classement n\'a pas répondu.';const b=document.createElement('button');b.textContent='Réessayer';b.onclick=()=>ranking(d,true);return zone.after(b);
+    zone.textContent=T('Le classement n\'a pas répondu.');const b=document.createElement('button');b.textContent=T('Réessayer');b.onclick=()=>ranking(d,true);return zone.after(b);
   }
   // l'essentiel tient sur un petit écran : le podium, puis « vous êtes à la 14e place » ; le reste derrière un bouton
   const list=rows=>`<ol class="board">${rows.map(boardRow).join('')}</ol>`,inTop=a.haut.some(x=>x[3]);
   zone.outerHTML=`${podium(a.haut)}
-    <div class="mine"><p>${nick(myName())}, vous êtes à la</p><b>${ordinal(a.place)} place</b><p>sur ${a.total} joueur${a.total>1?'s':''}, avec ${pts(d.score)} points</p>
-    <small>${a.place>1?`Il vous manquait ${pts(a.devant-d.score)} points pour gagner une place.`:a.total>1?'Meilleur score du jour, bravo\u00a0!':'Premier score du jour, bravo\u00a0!'}</small></div>
+    <div class="mine"><p>${T`${nick(myName())}, vous êtes à la`}</p><b>${T`${ordinal(a.place)} place`}</b><p>${T`sur ${a.total} joueur${a.total>1?'s':''}, avec ${pts(d.score)} points`}</p>
+    <small>${a.place>1?T`Il vous manquait ${pts(a.devant-d.score)} points pour gagner une place.`:T(a.total>1?'Meilleur score du jour, bravo\u00a0!':'Premier score du jour, bravo\u00a0!')}</small></div>
     ${LIVE?'':'<p class="fake">🧪 Exemple : les autres joueurs sont inventés.</p>'}
     ${a.total>3?'<button class="soft all">Voir plus de joueurs</button>':''}`;
+  tr(box);
   const all=box.querySelector('.all');
   if(all)all.onclick=()=>{
     const more=a.autour.filter(x=>!a.haut.some(y=>y[1]===x[1]&&y[2]===x[2]));
-    all.outerHTML=(inTop?list([...a.haut,...more]):`<h4>Autour de vous</h4>${list(a.autour)}<h4>Les ${a.haut.length} meilleurs</h4>${list(a.haut)}`)+'<p class="small">Le classement repart de zéro chaque jour.</p>';
+    all.outerHTML=(inTop?list([...a.haut,...more]):`<h4>Autour de vous</h4>${list(a.autour)}<h4>${T`Les ${a.haut.length} meilleurs`}</h4>${list(a.haut)}`)+'<p class="small">Le classement repart de zéro chaque jour.</p>';tr(box);
   };
 }
 // page privée : 47 joueurs inventés, toujours les mêmes pour un même jour ; même réponse que defi() dans reception/Code.gs
@@ -748,20 +902,21 @@ function rateFirst(){
   const zone=$('rate');
   // pas sur la fin du défi du jour, déjà bien remplie : la question attend la partie suivante
   if(!S.over||rated||S.day&&!S.duel){if(!rated)zone.innerHTML='';return}
-  zone.innerHTML=`<p>${QUESTIONS[0][0]}</p><div class="emo"></div><p class="small">${LIVE?'Un toucher suffit, envoyé sans votre nom.':'Maquette : rien n\'est envoyé.'}</p>`;
+  zone.innerHTML=`<p>${T(QUESTIONS[0][0])}</p><div class="emo"></div><p class="small">${T(LIVE?'Un toucher suffit, envoyé sans votre nom.':'Maquette : rien n\'est envoyé.')}</p>`;
   const row=zone.querySelector('.emo'),info=zone.querySelector('.small');
   for(const[icon,label]of QUESTIONS[0].slice(1)){
-    const b=document.createElement('button');b.innerHTML=`<span>${icon}</span>${label}`;
+    const b=document.createElement('button');b.innerHTML=`<span>${icon}</span>${T(label)}`;
     b.onclick=async()=>{
       row.querySelectorAll('button').forEach(x=>x.disabled=true);
       try{
-        if(LIVE){info.textContent='Envoi…';await send({type:'avis',choix:[label,'Bien','Peut-être'],niveau:reached(),mot:`[${VERSION}${APPLI?' appli':''} · 1re partie] Seul « Le jeu » est une réponse`})}
-        markRated();if(row.isConnected)zone.innerHTML=`<p>${icon} Merci !</p>`;
-      }catch(e){row.querySelectorAll('button').forEach(x=>x.disabled=false);info.textContent='L\'envoi n\'a pas marché. Réessayez.'}
+        if(LIVE){info.textContent=T('Envoi…');await send({type:'avis',choix:[label,'Bien','Peut-être'],niveau:reached(),mot:`[${VERSION}${APPLI?' appli':''}${EN()?' anglais':''} · 1re partie] Seul « Le jeu » est une réponse`})}
+        markRated();if(row.isConnected)zone.innerHTML=`<p>${icon} ${T('Merci !')}</p>`;
+      }catch(e){row.querySelectorAll('button').forEach(x=>x.disabled=false);info.textContent=T('L\'envoi n\'a pas marché. Réessayez.')}
     };
     row.appendChild(b);
   }
 }
+const ADDRESS='Elle sert seulement à vous inscrire au test et à vous écrire à ce sujet. Elle est vue par <b class="nom"></b>, créateur du jeu, et par Google, qui peut la traiter hors d\'Europe (<a href="https://policies.google.com/privacy/frameworks?hl=fr" target="_blank" rel="noopener">garanties</a>). Elle est effacée au plus tard le 30 avril 2027. Vous pouvez changer d\'avis, la consulter, la corriger, la récupérer ou la faire effacer en écrivant à <b class="contact"></b>, ou vous plaindre à l\'<a href="https://www.autoriteprotectiondonnees.be/citoyen/agir/introduire-une-plainte" target="_blank" rel="noopener">Autorité de protection des données</a>.';
 function opinion(done){
   asked=true;try{store.setItem('ile-avis','1')}catch(e){}
   const picks=[],box=$('box');
@@ -774,8 +929,8 @@ function opinion(done){
     go.onclick=async()=>{
       const data=read(err);if(!data)return;
       if(LIVE){
-        go.disabled=true;go.textContent='Envoi…';err.textContent='';
-        try{await send(data)}catch(e){if(go.isConnected){go.disabled=false;go.textContent=label;err.textContent='L\'envoi n\'a pas marché. Réessayez.'}return}
+        go.disabled=true;go.textContent=T('Envoi…');err.textContent='';
+        try{await send(data)}catch(e){if(go.isConnected){go.disabled=false;go.textContent=label;err.textContent=T('L\'envoi n\'a pas marché. Réessayez.')}return}
         if(!go.isConnected||$('card').style.display==='none')return;
       }
       next();
@@ -785,15 +940,15 @@ function opinion(done){
     const[title,...choices]=QUESTIONS[picks.length];
     openCard(`<p class="small">${picks.length+1} / ${QUESTIONS.length}</p><h3>${title}</h3><div class="emo"></div>`,[['Plus tard',done]]);soft();
     for(const c of choices){
-      const b=document.createElement('button');b.innerHTML=`<span>${c[0]}</span>${c[1]}`;
+      const b=document.createElement('button');b.innerHTML=`<span>${c[0]}</span>${T(c[1])}`;
       b.onclick=()=>{sound('pose');picks.push(c);picks.length<QUESTIONS.length?question():word()};
       box.querySelector('.emo').appendChild(b);
     }
   };
   const word=()=>{
-    openCard(`<div class="big">${picks.map(p=>p[0]).join(' ')}</div><h3>Merci ! Un mot à ajouter\u00a0?</h3><p class="small">Facultatif. Votre avis part sans votre nom, avec le niveau atteint. N'écrivez ni nom, ni adresse, ni téléphone. ${PRIVACY}</p><textarea rows="3" maxlength="480" aria-label="Votre message"></textarea><p class="err" role="alert"></p>`,[['Envoyer mon avis'],['Ne pas envoyer',done]]);soft();
+    openCard(`<div class="big">${picks.map(p=>p[0]).join(' ')}</div><h3>Merci ! Un mot à ajouter\u00a0?</h3><p class="small">${T('Facultatif. Votre avis part sans votre nom, avec le niveau atteint. N\'écrivez ni nom, ni adresse, ni téléphone.')} ${privacy()}</p><textarea rows="3" maxlength="480" aria-label="Votre message"></textarea><p class="err" role="alert"></p>`,[['Envoyer mon avis'],['Ne pas envoyer',done]]);soft();
     const text=box.querySelector('textarea');
-    sending(()=>({type:'avis',choix:picks.map(p=>p[1]),niveau:reached(),mot:`[${VERSION}${APPLI?' appli':''}] ${text.value}`}),invite);
+    sending(()=>({type:'avis',choix:picks.map(p=>p[1]),niveau:reached(),mot:`[${VERSION}${APPLI?' appli':''}${EN()?' anglais':''}] ${text.value}`}),invite);
   };
   const invite=async()=>{
     // dans l'appli Android, le joueur teste déjà la version Android
@@ -802,13 +957,13 @@ function opinion(done){
     openCard(`<div class="big">📱</div><h3>Envie de tester la version Android ?</h3><p>Très bientôt, gratuitement. Il suffit de rester inscrit 14 jours et de jouer un peu.</p>
       <input type="email" maxlength="254" placeholder="Votre adresse Google" aria-label="Votre adresse Google" autocomplete="email">
       <label><input type="checkbox"><span>J'ai 18 ans ou plus et j'accepte que mon adresse serve à ce test.</span></label>
-      <details><summary>Que devient mon adresse ?</summary>Elle sert seulement à vous inscrire au test et à vous écrire à ce sujet. Elle est vue par <b class="nom"></b>, créateur du jeu, et par Google, qui peut la traiter hors d'Europe (<a href="https://policies.google.com/privacy/frameworks?hl=fr" target="_blank" rel="noopener">garanties</a>). Elle est effacée au plus tard le 30 avril 2027. Vous pouvez changer d'avis, la consulter, la corriger, la récupérer ou la faire effacer en écrivant à <b class="contact"></b>, ou vous plaindre à l'<a href="https://www.autoriteprotectiondonnees.be/citoyen/agir/introduire-une-plainte" target="_blank" rel="noopener">Autorité de protection des données</a>. ${PRIVACY}</details>
+      <details><summary>Que devient mon adresse ?</summary>${T(ADDRESS)} ${privacy()}</details>
       ${LIVE?'':'<p class="small">Maquette : mettez une fausse adresse, rien n\'est envoyé.</p>'}<p class="err" role="alert"></p>`,[['Je participe'],['Non merci',()=>end(false)]]);
     soft();
     box.querySelector('.nom').textContent=who.nom;box.querySelector('.contact').textContent=who.contact;
     const mail=box.querySelector('input[type=email]'),ok=box.querySelector('input[type=checkbox]');
     sending(err=>{
-      err.textContent=!/^\S+@\S+\.\S+$/.test(mail.value.trim())?'Vérifiez votre adresse.':!ok.checked?'Cochez la case pour participer.':'';
+      err.textContent=!/^\S+@\S+\.\S+$/.test(mail.value.trim())?T('Vérifiez votre adresse.'):!ok.checked?T('Cochez la case pour participer.'):'';
       return err.textContent?null:{type:'inscription',adresse:mail.value.trim(),accord:true};
     },()=>end(true));
   };
@@ -902,10 +1057,10 @@ const raftCell=()=>EDGE[4+Math.max(0,goalTides()-S.tides)];
 const CROWD=[...ANIMALS,...WILD,...NIGHT,...SEAFOLK];
 const visitor=()=>S.endless?CROWD[(S.first+S.landed)%CROWD.length]:S.day?ANIMALS[dice(S.day+'/radeau')*ANIMALS.length|0]:guest(S.level);
 const raftText=()=>{
-  const n=goalTides()-S.tides,who=visitor()[1].replace(/ (l[ae] |l'|et ).*/,''),first=rescue()&&!S.moves;
-  if(n<=0)return cut()?`🛟 ${who} attend au quai : le passage est sous l'eau !`:`${S.lamps?'🏮':'⚪'} ${who} attend : il manque ${dark()>1?dark()+(S.lamps?' lanternes':' perles'):S.lamps?'une lanterne':'une perle'} !`;
-  if(dark()&&S.moves)return`${S.lamps?`🏮 ${S.lit.length}/${S.lamps.length}`:`⚪ ${S.pearls.length}/${S.shells.length}`} · ${who} arrive dans ${n} marée${n>1?'s':''}`;
-  return `🛟 ${who} arrive dans ${n} marée${n>1?'s':''}${first?dark()?S.lamps?'. Allumez les lanternes !':'. Trouvez les perles !':'. Gardez son passage au sec !':''}`;
+  const n=goalTides()-S.tides,who=T(visitor()[1]).replace(/ (l[ae] |l'|et |the |and ).*/,''),first=rescue()&&!S.moves;
+  if(n<=0)return cut()?T`🛟 ${who} attend au quai : le passage est sous l'eau !`:T`${S.lamps?'🏮':'⚪'} ${who} attend : il manque ${dark()>1?dark()+T(S.lamps?' lanternes':' perles'):T(S.lamps?'une lanterne':'une perle')} !`;
+  if(dark()&&S.moves)return`${S.lamps?`🏮 ${S.lit.length}/${S.lamps.length}`:`⚪ ${S.pearls.length}/${S.shells.length}`} · `+T`${who} arrive dans ${n} marée${n>1?'s':''}`;
+  return '🛟 '+T`${who} arrive dans ${n} marée${n>1?'s':''}`+(first?T(dark()?S.lamps?'. Allumez les lanternes !':'. Trouvez les perles !':'. Gardez son passage au sec !'):'');
 };
 // humeur du voisin sur son radeau, montrée par une bulle plutôt que par du texte
 const mood=()=>S.over?(S.won?'❤️':'😢'):cut()||dark()&&S.tides>=goalTides()?'😟':homes().some(i=>S.warn.includes(i))?'😱':Object.keys(fx.gone).length?'👏':rescue()&&PATH().some(i=>S.warn.includes(i)&&!S.g[i]&&guard(i)===undefined)?'😮':S.tides>=goalTides()-1?'👋':'';
@@ -982,8 +1137,8 @@ function tell(list,done){
     $('story').style.display='none';$('pic').innerHTML='';done?.();
   };
   const show=()=>{
-    $('pic').innerHTML=drawing(list[k]);$('line').textContent=list[k].text;
-    $('hint').textContent=(list.length>1?`${k+1} / ${list.length} · `:'')+'Touchez pour continuer';
+    $('pic').innerHTML=drawing(list[k]);$('line').textContent=T(list[k].text);
+    $('hint').textContent=(list.length>1?`${k+1} / ${list.length} · `:'')+T('Touchez pour continuer');
     sound([15,30,45,60].includes(list[k].after)?'or':list[k].after?'digue':'vague');
   };
   $('skip').onclick=e=>{e.stopPropagation();close()};
@@ -1007,16 +1162,16 @@ function openMap(){
   let here;const won=treasures();
   for(let n=1;n<=count;n++){
     const news=NEWS.find(q=>q.lvl===n),open=n<=max;
-    const b=put('n'+(n===S.level&&!S.endless?' now':''),x(n),y(n),n+(news?`<em>${news.icon}</em>`:'')+(n%5?'':`<em class="l">${won.includes(n)?treasure(n):'🌊'}</em>`),`Niveau ${n}`+(n%5?'':', vague géante')+(best[n]?`, ${best[n]} étoile${best[n]>1?'s':''}`:''),open&&(()=>confirmLoss(`Aller au niveau ${n} ?`,'Y aller',()=>{closeMap();start(null,n)},S)));
+    const b=put('n'+(n===S.level&&!S.endless?' now':''),x(n),y(n),n+(news?`<em>${news.icon}</em>`:'')+(n%5?'':`<em class="l">${won.includes(n)?treasure(n):'🌊'}</em>`),T`Niveau ${n}`+(n%5?'':T(', vague géante'))+(best[n]?T`, ${best[n]} étoile${best[n]>1?'s':''}`:''),open&&(()=>confirmLoss(T`Aller au niveau ${n} ?`,'Y aller',()=>{closeMap();start(null,n)},S)));
     if(n===S.level)here=b;
     if(starsOf(n)){const s=document.createElement('div');s.className='st';s.style.cssText=`left:${x(n)}%;top:${y(n)+(n===S.level?44:38)}px`;s.innerHTML='⭐'.repeat(starsOf(n))+`<i>${'⭐'.repeat(3-starsOf(n))}</i>`;box.appendChild(s)}
   }
   for(const[after,name]of[[15,'Chapitre 2 · L\'île Corail'],[30,'Chapitre 3 · L\'île aux Lanternes'],[45,'Chapitre 4 · L\'île Baleine'],[60,'Niveaux libres']])if(count>after){
-    const d=document.createElement('div');d.className='chap';d.style.top=y(after+.5)+'px';d.textContent=name;box.appendChild(d);
+    const d=document.createElement('div');d.className='chap';d.style.top=y(after+.5)+'px';d.textContent=T(name);box.appendChild(d);
   }
   for(const after of[...new Set(SCENES.map(q=>q.after))]){
     const list=SCENES.filter(q=>q.after===after),open=unlocked(list[0]),mid={15:15,15.5:16.3,30:30,30.5:31.3,45:45,45.5:46.3,60:60}[after]??after+.5;
-    put('s'+(open&&!told.includes(after)?' fresh':''),x(mid)>50?14:86,y(mid),open?drawing(list[0]):'?',open?(after?`Revoir l'histoire du niveau ${Math.round(after)}`:'Revoir le début de l\'histoire'):'Histoire à découvrir',open&&(()=>tell(list,openMap)));
+    put('s'+(open&&!told.includes(after)?' fresh':''),x(mid)>50?14:86,y(mid),open?drawing(list[0]):'?',open?(after?T`Revoir l'histoire du niveau ${Math.round(after)}`:T('Revoir le début de l\'histoire')):T('Histoire à découvrir'),open&&(()=>tell(list,openMap)));
   }
   const all=LIVE?SCENES.filter(unlocked):SCENES;
   $('sum').textContent=`⭐ ${stars()}`;
@@ -1024,9 +1179,9 @@ function openMap(){
   $('tale').style.display=all.length?'':'none';$('tale').onclick=()=>tell(all,openMap);
   // marée sans fin : ouverte dès l'arrivée au chapitre 2
   const rec=record(),e=$('endless');e.style.display=max>15?'':'none';
-  e.innerHTML=`♾️ Marée sans fin<small>${rec?`Record : ${rec.n} sauvé${rec.n>1?'s':''}`:'Combien en sauverez-vous ?'}</small>`;
+  e.innerHTML=`♾️ ${T('Marée sans fin')}<small>${rec?T`Record : ${rec.n} sauvé${rec.n>1?'s':''}`:T('Combien en sauverez-vous ?')}</small>`;
   e.onclick=()=>S.endless&&!S.over?closeMap():confirmLoss('Jouer à la marée sans fin ?','Y aller',()=>{closeMap();startEndless()},S);
-  const me=()=>$('me').innerHTML=`👤 ${nick(myName())} <span>✏️ Changer</span>`;me();$('me').onclick=()=>chooseName(me);
+  const me=()=>$('me').innerHTML=`👤 ${nick(myName())} <span>✏️ ${T('Changer')}</span>`;me();$('me').onclick=()=>chooseName(me);
   $('map').style.display='flex';
   way.scrollTop=y(S.level||1)-way.clientHeight*.6;
 }
@@ -1101,7 +1256,9 @@ function villageArt(n,from,isleNo=0){
   const[top,low,mer,sable,herbe]=isleNo===3?['#123a5e','#8fd0e6','#2f7fb0','#a9cfd8','#6fb8a4']:isleNo===2?['#1b1f4d','#8a5a9e','#3a4aa8','#cbbce0','#5f9a86']:isleNo?['#2f7f9e','#ffd9c0','#2aa6b0','#f5d3bd','#8fd0a5']:['#4fa3d1','#cdeaf2','#3b93c9','#e8d29a','#7cc47f'];
   return `<svg viewBox="-12 0 384 450" preserveAspectRatio="xMidYMid slice"><g transform="translate(-20 0) scale(1.12)">${sky(top,low)}</g>${isleNo===2?'<circle cx="56" cy="46" r="20" fill="#fff3c4"/>':sun(56,46,.6)+cloud(120,58,.7,'#fff')+cloud(262,38,.8,'#fff')}${sea(96,mer)}<path d="M14 250Q6 160 90 130 180 96 270 126 356 158 348 256 346 372 262 398 180 420 98 398 18 374 14 250Z" fill="${sable}"/><path d="M36 246Q32 172 100 148 180 118 262 144 330 172 326 246 324 318 250 336 180 350 108 336 38 318 36 246Z" fill="${herbe}"/><path d="M180 242V404M180 268Q120 262 104 196M180 268Q240 262 250 172" stroke="${sable}" stroke-width="13" fill="none" stroke-linecap="round" opacity=".85"/>${items.sort((a,b)=>a[0]-b[0]).map(q=>q[1]).join('')}</svg>`;
 }
-const nextBuild=()=>{const q=BUILDS[built()],t=stars();return q?`${q[1]} dans ${q[0]-t} ⭐`:'Village complet, bravo\u00a0!'};
+const nextBuild=()=>{const q=BUILDS[built()],t=stars();return q?T`${T(q[1])} dans ${q[0]-t} ⭐`:T('Village complet, bravo\u00a0!')};
+// nom d'une construction au milieu d'une phrase : « le moulin », « the mill »
+const within=x=>T(x).replace(/^(L(es|a|e)|The) /,m=>m.toLowerCase());
 function openVillage(pick){
   if(drag)stopDrag();
   const n=built(),fresh=BUILDS.slice(builtSeen,n),t=stars(),low=n?BUILDS[n-1][0]:0,q=BUILDS[n];
@@ -1109,9 +1266,9 @@ function openVillage(pick){
   const open=savedLevel()>45?4:savedLevel()>30?3:savedLevel()>15?2:1,at=fresh.length?builtSeen:n;
   const isleNo=typeof pick==='number'?pick:FIRST.slice(0,open).filter(f=>f<=at).length-1,other=(isleNo+1)%open;
   $('isle').innerHTML=villageArt(n,typeof pick==='number'?n:builtSeen,isleNo);
-  $('vsum').textContent=`${isleNo?'🏝️ ':'🏘️ '}${ISLES[isleNo]} · ⭐ ${t}`;
-  $('vother').style.display=open>1?'':'none';$('vother').textContent=ISLES[other];$('vother').onclick=()=>openVillage(other);
-  $('vnew').textContent=fresh.length?`Construit : ${fresh.length>3?fresh.length+' nouveautés':fresh.map(x=>x[1].replace(/^L(es|a|e) /,m=>m.toLowerCase())).join(', ')}\u00a0!`:q?'Gagnez des étoiles pour construire.':'';
+  $('vsum').textContent=`${isleNo?'🏝️ ':'🏘️ '}${T(ISLES[isleNo])} · ⭐ ${t}`;
+  $('vother').style.display=open>1?'':'none';$('vother').textContent=T(ISLES[other]);$('vother').onclick=()=>openVillage(other);
+  $('vnew').textContent=fresh.length?T`Construit : ${fresh.length>3?T`${fresh.length} nouveautés`:fresh.map(x=>within(x[1])).join(', ')}\u00a0!`:q?T('Gagnez des étoiles pour construire.'):'';
   $('vnext').textContent=(q?'🔨 ':'🎉 ')+nextBuild();
   $('vbar').style.width=(q?100*(t-low)/(q[0]-low):100)+'%';
   if(fresh.length){builtSeen=n;try{store.setItem('ile-village',n)}catch(e){}sound('or')}
@@ -1202,7 +1359,7 @@ function dice(text){
   h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^h>>>16)>>>0)/4294967296;
 }
 const today=(d=new Date())=>{return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
-const dayName=(day,month='long')=>{const[y,m,d]=day.split('-');return new Date(y,m-1,d).toLocaleDateString('fr',{day:'numeric',month})};
+const dayName=(day,month='long')=>{const[y,m,d]=day.split('-');return new Date(y,m-1,d).toLocaleDateString(lang,{day:'numeric',month})};
 let dayS=null,duelS=null,keptStorm=null;
 function calmDay(on){
   if(on&&keptStorm===null){keptStorm=storm;storm=false}
@@ -1235,7 +1392,7 @@ function lateGame(){
 // S.duel : partie entre amis (hors défi du jour) ; S.vs : score de l'ami à battre
 // ile-duel : partie entre amis en cours ; ile-duels : nos scores par île ; ile-invitation : lien reçu, pas encore traité
 const LINK=/^#defi=1\.(\d{4}-\d\d-\d\d|[a-z][a-z0-9]{5})\.(\d{1,5})$/;
-const pts=n=>n.toLocaleString('fr');
+const pts=n=>n.toLocaleString(lang);
 const duels=()=>{try{return JSON.parse(store.getItem('ile-duels'))||{}}catch(e){return{}}};
 function keepScore(seed,score){
   const all=duels();if(all[seed]!==undefined)return;
@@ -1260,7 +1417,7 @@ function newDuel(){
 function openDay(){
   if(S.day)return leaveDay();
   const d=dayGame(),u=duelGame(),late=lateGame();
-  openCard(`<div class="big">📅</div><h3>Les défis</h3><section><b>Défi du jour :</b> la même île et les mêmes pièces pour tout le monde. Un essai par jour.${d?.over?`<br><small>${SEEN_BY}</small>`:''}</section><section><b>Entre amis :</b> jouez une île, puis envoyez-la par message à la personne de votre choix.</section>`,[
+  openCard(`<div class="big">📅</div><h3>Les défis</h3><section><b>Défi du jour :</b> la même île et les mêmes pièces pour tout le monde. Un essai par jour.${d?.over?`<br><small>${T(SEEN_BY)}</small>`:''}</section><section><b>Entre amis :</b> jouez une île, puis envoyez-la par message à la personne de votre choix.</section>`,[
     ...(late?[['🌙 Finir le défi d\'hier',()=>start(late)]]:[]),
     [d?.over?'📅 Mon résultat du jour':d?'📅 Reprendre le défi du jour':'📅 Jouer le défi du jour',()=>d?.over?shareDay(d):d?start(d):start(null,DAY_LEVEL,today())],
     ...(d?.over?[['🏆 Classement du jour',()=>ranking(d)]]:[]),
@@ -1270,7 +1427,7 @@ const verdict=(me,ami)=>me>ami?['🏆','Vous gagnez\u00a0!']:me<ami?['🌊','Vot
 const duelLabel=d=>d.vs===undefined?'📤 Envoyer le défi à un ami':'📤 Renvoyer mon score à mon ami';
 function sendDuel(d){
   const hash=`#defi=1.${d.day}.${d.score}`;
-  const text=`J'ai marqué ${pts(d.score)} points sur Sauve ton île 🏝️ ${d.vs===undefined?'Fais mieux que moi, sur la même île\u00a0!':'Compare avec ton score\u00a0!'}`;
+  const text=T`J'ai marqué ${pts(d.score)} points sur Sauve ton île 🏝️`+' '+T(d.vs===undefined?'Fais mieux que moi, sur la même île\u00a0!':'Compare avec ton score\u00a0!');
   if(!LIVE)return mockDuel(hash,text);
   const url=location.origin+location.pathname+hash;
   const copy=async()=>{
@@ -1329,9 +1486,9 @@ function checkLink(){
 addEventListener('hashchange',()=>{if(location.hash.startsWith('#defi=')){if(lab)labQuit();checkLink()}});
 function dayBar(){
   const on=!!S.day,b=$('daily');document.body.classList.toggle('day',on);
-  b.textContent=on?'↩':'📅';b.setAttribute('aria-label',on?'Revenir aux niveaux':'Les défis');
+  b.textContent=on?'↩':'📅';b.setAttribute('aria-label',T(on?'Revenir aux niveaux':'Les défis'));
   b.classList.toggle('fresh',!on&&!dayGame()?.over);
-  if(on)$('today').textContent=S.vs!==undefined?'🎯 '+pts(S.vs):S.duel?'🤝 Défi':'📅 '+dayName(S.day,'short');
+  if(on)$('today').textContent=S.vs!==undefined?'🎯 '+pts(S.vs):S.duel?T('🤝 Défi'):'📅 '+dayName(S.day,'short');
 }
 // image du résultat, dessinée dans le téléphone
 function dayPicture(d){
@@ -1340,15 +1497,15 @@ function dayPicture(d){
   const box=(a,b,w,h,c,q)=>{x.fillStyle=c;x.beginPath();x.roundRect?x.roundRect(a,b,w,h,q):x.rect(a,b,w,h);x.fill()};
   const sky=x.createLinearGradient(0,0,0,1350);sky.addColorStop(0,'#1b6a96');sky.addColorStop(1,'#0e3a53');x.fillStyle=sky;x.fillRect(0,0,1080,1350);
   x.textAlign='center';x.textBaseline='middle';
-  text('Sauve ton île 🏝️',95,76);text('Défi du '+dayName(d.day),185,50,'#ffd166');
+  text(T('Sauve ton île 🏝️'),95,76);text(T`Défi du ${dayName(d.day)}`,185,50,'#ffd166');
   const k=84,left=(1080-9*k)/2,top=245;
   d.g.forEach((v,i)=>{
     const[r,c]=rc(i),a=left+c*k,b=top+r*k;
     box(a+2,b+2,k-4,k-4,v===W?'#2280b8':v===R?'#8d99a6':v>0&&v<9?COLORS[v-1]:'#e8d29a',14);
     const icon=i===V?'🏠':v===R?'🪨':'';if(icon){x.font='50px system-ui,sans-serif';x.fillStyle='#000';x.fillText(icon,a+k/2,b+k/2+3)}
   });
-  text(d.won?'Île sauvée ! '+'⭐'.repeat(d.won):`🌊 ${d.tides} marée${d.tides>1?'s':''} sur ${4+DAY_LEVEL}`,1090,68);
-  text('Score : '+d.score,1185,56,'#ffd166');text('Et vous, quel score ?',1275,42,'#cfe6f2',400);
+  text(d.won?T('Île sauvée !')+' '+'⭐'.repeat(d.won):T`🌊 ${d.tides} marée${d.tides>1?'s':''} sur ${4+DAY_LEVEL}`,1090,68);
+  text(T`Score : ${d.score}`,1185,56,'#ffd166');text(T('Et vous, quel score ?'),1275,42,'#cfe6f2',400);
   return cv;
 }
 function shareDay(d){
@@ -1356,13 +1513,13 @@ function shareDay(d){
   // image prête avant le toucher : le partage doit suivre immédiatement le geste
   const file=new Promise(ok=>cv.toBlob(b=>ok(new File([b],name,{type:'image/png'})),'image/png'));
   let ready=null;file.then(q=>ready=q);
-  openCard('<img class="shot" alt="Résultat du défi du jour"><p class="small">Nouvelle île demain ! '+SEEN_BY+'</p><p class="err" role="status"></p>',[['🏆 Classement du jour',()=>ranking(d)],['📸 Partager l\'image'],[duelLabel(d),()=>sendDuel(d)],['Fermer']]);
+  openCard('<img class="shot" alt="Résultat du défi du jour"><p class="small">'+T('Nouvelle île demain !')+' '+T(SEEN_BY)+'</p><p class="err" role="status"></p>',[['🏆 Classement du jour',()=>ranking(d)],['📸 Partager l\'image'],[duelLabel(d),()=>sendDuel(d)],['Fermer']]);
   const box=$('box'),info=box.querySelector('.err');box.querySelector('img').src=cv.toDataURL('image/png');
   box.querySelectorAll(':scope>button')[1].onclick=async()=>{
     const pic=ready||await file;
     if(navigator.canShare?.({files:[pic]}))try{return await navigator.share({files:[pic]})}catch(e){if(e.name==='AbortError')return}
     // partage impossible ici : on enregistre l'image, sinon l'appui long reste possible
-    info.textContent='Appuyez longuement sur l\'image pour la garder.';
+    info.textContent=T('Appuyez longuement sur l\'image pour la garder.');
     try{
       if(window.claude?.use){const saver=await window.claude.use('downloads');await saver?.save({filename:name,data:pic});return}
       const a=document.createElement('a');a.href=URL.createObjectURL(pic);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);
@@ -1403,10 +1560,10 @@ function dikes(){
     fx.pts=100*full.length*full.length+150*gold;S.score+=fx.pts;
     if(S.level>=7&&!S.tut)S.pump=Math.min(3,S.pump+full.length);
     S.warn=S.warn.filter(i=>S.g[i]!==W&&wet(i));
-    $('msg').textContent=star!==undefined?'🌟 Étoile attrapée : double effet !':gold?'✨ Digue d\'une couleur : double effet !':full.length>1?'Double digue ! La mer recule.':'Digue ! La mer recule.';
+    $('msg').textContent=T(star!==undefined?'🌟 Étoile attrapée : double effet !':gold?'✨ Digue d\'une couleur : double effet !':full.length>1?'Double digue ! La mer recule.':'Digue ! La mer recule.');
     const grown=all.filter(i=>S.g[i]===M&&S.m[i]<ROOTS);
     if(grown.length)grown.forEach(i=>S.m[i]=ROOTS);
-    if(grown.length&&!all.some(i=>S.g[i]===CRAB))$('msg').textContent+=' La mangrove repousse 🌳';
+    if(grown.length&&!all.some(i=>S.g[i]===CRAB))$('msg').textContent+=T(' La mangrove repousse 🌳');
     catchCrab(all);
     if(star!==undefined){S.g[star]=0;S.nextStar=S.tides+2}
     const lamps=all.filter(i=>S.g[i]===LAMP&&!S.lit.includes(i));
@@ -1416,11 +1573,11 @@ function dikes(){
     taken.forEach(i=>{S.g[i]=0;S.pearls.push(i);S.score+=150});
     if(shells.length){
       sound('or',.3);
-      $('msg').textContent=!taken.length?'🦪 Coquillage ouvert ! Encore une digue pour la perle.':dark()?`⚪ Perle trouvée ! Encore ${dark()}.`:'⚪ Toutes les perles brillent : le radeau peut accoster !';
+      $('msg').textContent=!taken.length?T('🦪 Coquillage ouvert ! Encore une digue pour la perle.'):dark()?T`⚪ Perle trouvée ! Encore ${dark()}.`:T('⚪ Toutes les perles brillent : le radeau peut accoster !');
     }
     if(lamps.length){
       S.lit.push(...lamps);S.score+=100*lamps.length;fx.lit=lamps;sound('or',.3);
-      $('msg').textContent=dark()?`🏮 Lanterne allumée ! Encore ${dark()}.`:'🏮 Tout est allumé : le radeau voit l\'île !';
+      $('msg').textContent=dark()?T`🏮 Lanterne allumée ! Encore ${dark()}.`:T('🏮 Tout est allumé : le radeau voit l\'île !');
     }
     if(gold)sound('or',.35);
   }
@@ -1428,7 +1585,7 @@ function dikes(){
 function place(h,r,c){
   const p=S.hand[h];
   if(!p||S.over||S.lock||!fits(p,r,c))return false;
-  if(S.tut&&!cells(p).every(([a,b])=>S.goal.includes((r+a)*N+c+b))){$('msg').textContent='Posez la pièce sur les cases qui clignotent.';return false}
+  if(S.tut&&!cells(p).every(([a,b])=>S.goal.includes((r+a)*N+c+b))){$('msg').textContent=T('Posez la pièce sur les cases qui clignotent.');return false}
   for(const[a,b]of cells(p))S.g[(r+a)*N+c+b]=p.k;
   fx.put=cells(p).map(([a,b])=>(r+a)*N+c+b);
   S.score+=cells(p).length*10;S.hand[h]=null;$('msg').textContent='';sound('pose');
@@ -1444,8 +1601,8 @@ const canPump=()=>S.pump>0&&S.g.some((v,i)=>inner(i)&&v===W);
 const stuck=()=>!S.over&&!S.hand.some(x=>x&&anyFit(x));
 function checkStuck(){
   if(S.over||S.hand.some(x=>x&&anyFit(x)))return;
-  if(canPump())$('msg').textContent='Plus de place : utilisez la pompe !';
-  else if(canHelp())$('msg').textContent='Plus de place : appelez Biscuit !';
+  if(canPump())$('msg').textContent=T('Plus de place : utilisez la pompe !');
+  else if(canHelp())$('msg').textContent=T('Plus de place : appelez Biscuit !');
   else S.over='Plus de place pour vos pièces';
 }
 // La marée monte tous les 3 coups, au moment où les 3 pièces sont posées : il doit toujours rester autant de pièces que de coups.
@@ -1459,7 +1616,7 @@ function askCat(){
   if(!canHelp()||S.over||S.lock)return;
   if(drag)stopDrag();
   do S.hand=S.hand.map(p=>p&&piece());while(!S.hand.some(p=>p&&anyFit(p)));
-  S.help.cat--;sel=-1;$('msg').textContent='🐾 Biscuit rapporte de nouvelles pièces !';sound('tourne');sound('pose',.12);render();
+  S.help.cat--;sel=-1;$('msg').textContent=T('🐾 Biscuit rapporte de nouvelles pièces !');sound('tourne');sound('pose',.12);render();
 }
 // Crabe (à partir du niveau 19) : il change de case à chaque marée et compte dans les lignes.
 // Pris dans une digue, il rend un coup de main ; un autre arrive deux marées plus tard.
@@ -1488,24 +1645,24 @@ function catchCrab(cells){
   if(at===undefined)return;
   S.g[at]=0;S.nextCrab=S.tides+2;S.score+=200;
   const who=['cat','malo','zoe'].sort((a,b)=>S.help[a]-S.help[b])[0];S.help[who]++;
-  $('msg').textContent=`🦀 Attrapé ! ${{cat:'Biscuit',malo:'Malo',zoe:'Zoé'}[who]} vous aidera une fois de plus.`;
+  $('msg').textContent=T`🦀 Attrapé ! ${{cat:'Biscuit',malo:'Malo',zoe:'Zoé'}[who]} vous aidera une fois de plus.`;
 }
 // Zoé éclaire la mer : la prochaine marée ne touche rien (sauf la vague géante)
 function askZoe(){
   if(!(S.help?.zoe>0)||S.over||S.lock)return;
-  if(giantNext()){$('msg').textContent='La vague géante est trop forte pour le phare !';return}
+  if(giantNext()){$('msg').textContent=T('La vague géante est trop forte pour le phare !');return}
   if(drag)stopDrag();
-  S.warn=[];S.help.zoe--;sel=-1;$('msg').textContent='💡 Zoé calme la mer : la prochaine marée ne touchera rien.';sound('or');render();
+  S.warn=[];S.help.zoe--;sel=-1;$('msg').textContent=T('💡 Zoé calme la mer : la prochaine marée ne touchera rien.');sound('or');render();
 }
 // Malo pose un rocher sur une case libre
 function askMalo(i){
-  if(S.g[i]!==0||!inner(i)){$('msg').textContent='Malo a besoin d\'une case de sable libre.';return}
+  if(S.g[i]!==0||!inner(i)){$('msg').textContent=T('Malo a besoin d\'une case de sable libre.');return}
   S.g[i]=R;S.help.malo--;sel=-1;$('msg').textContent='';sound('pose');fx.wave.push(i);S.warn=S.warn.filter(j=>j!==i);
   dikes();checkStuck();if(S.over)sound('perdu',.6);render();
 }
 function pump(i){
   const wetland=S.g.map((v,j)=>j).filter(j=>inner(j)&&S.g[j]===W);
-  if(!wetland.length){sel=-1;$('msg').textContent='Rien à pomper : votre île est au sec.';return render()}
+  if(!wetland.length){sel=-1;$('msg').textContent=T('Rien à pomper : votre île est au sec.');return render()}
   const around=k=>wetland.filter(j=>Math.abs(rc(j)[0]-rc(k)[0])<2&&Math.abs(rc(j)[1]-rc(k)[1])<2);
   // rien à pomper à cet endroit (mer profonde, bord) : la pompe va à la case inondée la plus proche
   const zone=around(i).length?around(i):around(nearest(wetland,i));
@@ -1522,7 +1679,7 @@ function landOne(){
   if(S.calmed)S.score+=500;
   delete S.calmed;delete S.giant;
   if(S.landed%4===3||S.landed>=12)S.giant=Math.random()*2|0;
-  $('msg').textContent=`🛟 ${who} est à l'abri ! ${S.landed} sauvé${S.landed>1?'s':''}${gift?` · ${{cat:'Biscuit',malo:'Malo',zoe:'Zoé'}[help]} peut encore aider.`:' !'}`;
+  $('msg').textContent=T`🛟 ${T(who)} est à l'abri ! ${S.landed} sauvé${S.landed>1?'s':''}`+(gift?T` · ${{cat:'Biscuit',malo:'Malo',zoe:'Zoé'}[help]} peut encore aider.`:T(' !'));
   fx.shake=false;sound('or',.5);
 }
 const record=()=>{try{return JSON.parse(store.getItem('ile-record'))||null}catch(e){return null}};
@@ -1542,8 +1699,8 @@ function flood(){
   const hit=aimed.filter(i=>guard(i)===undefined),used=[...new Set(aimed.map(guard).filter(i=>i!==undefined))];
   let fallen=false;
   for(const i of used)if(--S.m[i]<=0){delete S.m[i];S.g[i]=0;fallen=true}
-  if(fallen)$('msg').textContent='🌳 Une mangrove a arrêté sa dernière vague.';
-  else if(used.length&&!$('msg').textContent)$('msg').textContent='🌳 La mangrove a arrêté la vague !';
+  if(fallen)$('msg').textContent=T('🌳 Une mangrove a arrêté sa dernière vague.');
+  else if(used.length&&!$('msg').textContent)$('msg').textContent=T('🌳 La mangrove a arrêté la vague !');
   fx.wave=[...hit,...used];sound('vague',.2);S.time=limit();
   for(const i of hit){
     if(S.g[i]===9){S.g[i]=W;S.over='Le village est sous l\'eau'}
@@ -1555,7 +1712,7 @@ function flood(){
   if(S.blow&&!S.over){
     fx.puff=S.blow;
     for(let k=1;k<N-1;k++){const i=k*N+S.blow;if(S.g[i]>0&&S.g[i]<6){fx.gone[i]=S.g[i];S.g[i]=0}}
-    if(!$('msg').textContent)$('msg').textContent='💨 La baleine a soufflé : la colonne est libre !';
+    if(!$('msg').textContent)$('msg').textContent=T('💨 La baleine a soufflé : la colonne est libre !');
   }
   S.tides++;S.score+=20;moveCrab();dropStar();
   // une case inondée ou le crabe peut compléter une ligne : la digue agit tout de suite
@@ -1577,8 +1734,8 @@ function flood(){
   }
   if(!S.over&&!$('msg').textContent)$('msg').textContent=raftText();
   plan();
-  if(S.blow)$('msg').textContent='💨 La baleine va souffler dans cette colonne !';
-  if(giantNext()){fx.shake=true;$('msg').textContent='🌊 La vague géante arrive ! Protégez le village.';sound('vague',.6);sound('vague',1)}
+  if(S.blow)$('msg').textContent=T('💨 La baleine va souffler dans cette colonne !');
+  if(giantNext()){fx.shake=true;$('msg').textContent=T('🌊 La vague géante arrive ! Protégez le village.');sound('vague',.6);sound('vague',1)}
   if(giant){sound('vague',.4);sound('vague',.7)}
 }
 // Décors en relief, dessinés plus hauts que leur case (48 × 60 ; la case occupe le bas)
@@ -1648,7 +1805,7 @@ function arrive(before){
   const e=document.createElement('div');e.id='pass';e.setAttribute('aria-hidden','true');
   if(before.over)e.className=before.won?'win':'lose';
   const crest='M0 44V26'+'q15-26 30 0t30 0'.repeat(14)+'V44Z',who=visitor();
-  e.innerHTML=`<div class="flow"><svg class="crest" viewBox="0 0 840 44" preserveAspectRatio="xMidYMax slice"><path d="${crest}" fill="#fff" transform="translate(0 -7)"/><path d="${crest}" fill="var(--mer,#2280b8)"/></svg><div class="say">${portrait(who[0])}${S.endless?'Marée sans fin':'Niveau '+S.level}<small>${who[1]}${S.giant>=0?' · 🌊 Vague géante':''}</small></div></div>`;
+  e.innerHTML=`<div class="flow"><svg class="crest" viewBox="0 0 840 44" preserveAspectRatio="xMidYMax slice"><path d="${crest}" fill="#fff" transform="translate(0 -7)"/><path d="${crest}" fill="var(--mer,#2280b8)"/></svg><div class="say">${portrait(who[0])}${S.endless?T('Marée sans fin'):T`Niveau ${S.level}`}<small>${T(who[1])}${S.giant>=0?' · 🌊 '+T('Vague géante'):''}</small></div></div>`;
   const end=()=>{clearTimeout(timer);e.remove()},timer=setTimeout(end,1500);
   e.onclick=()=>{end();if(!drag)render()};
   document.body.appendChild(e);sound('vague');
@@ -1735,46 +1892,48 @@ function render(){
       '1/4 · Glissez la pièce sur les cases qui clignotent. Une ligne ou une colonne pleine forme une digue et repousse la mer.',
       '2/4 · Les pointillés rouges annoncent la prochaine vague. Posez vos blocs dessus pour protéger le sable.',
       '3/4 · La marée monte tous les 3 coups. Gardez le village 🏠 au sec jusqu\'à la dernière marée du niveau. Touchez une pièce pour la tourner.',
-      '4/4 · 🌤️ Mode calme : sans chrono. ⛈️ Mode tempête : si le temps est écoulé, la marée arrive et vos pièces changent ; score ×2. En haut : son, musique, tuto (?) et recommencer (↻).'][S.tut-1];
-    $('tutobtn').textContent=S.tut===4?'Jouer':S.tut>=3?'Suivant':'Passer le tuto';
+      '4/4 · 🌤️ Mode calme : sans chrono. ⛈️ Mode tempête : si le temps est écoulé, la marée arrive et vos pièces changent ; score ×2. En haut : son, musique, tuto (?) et recommencer (↻).'].map(T)[S.tut-1];
+    $('tutobtn').textContent=T(S.tut===4?'Jouer':S.tut>=3?'Suivant':'Passer le tuto');
     if(S.wait){
-      $('tutotext').textContent=S.tut===1?'Ligne complète ! Ses blocs forment une digue puis disparaissent : la place se libère pour de nouvelles pièces, la mer recule et vous gagnez des points. Cela marche aussi avec une colonne. Avec 4 blocs de même couleur, l\'effet est doublé !':'La vague a cassé les blocs posés sur les pointillés, mais le sable dessous est sauvé.';
-      $('tutobtn').textContent='Suivant';
+      $('tutotext').textContent=T(S.tut===1?'Ligne complète ! Ses blocs forment une digue puis disparaissent : la place se libère pour de nouvelles pièces, la mer recule et vous gagnez des points. Cela marche aussi avec une colonne. Avec 4 blocs de même couleur, l\'effet est doublé !':'La vague a cassé les blocs posés sur les pointillés, mais le sable dessous est sauvé.');
+      $('tutobtn').textContent=T('Suivant');
     }
   }
   fx={gone:{},back:[],wave:[]};saveGame();dayBar();
   $('stats').style.display=S.tut?'none':'flex';document.body.classList.toggle('tut',!!S.tut);document.body.classList.toggle('corail',!!S.deep&&!S.lamps&&!S.shells);document.body.classList.toggle('baleine',!!S.shells);document.body.classList.toggle('lanternes',!!S.lamps);
   const pb=$('pump');pb.style.display=S.level>=7&&!S.tut?'flex':'none';
-  pb.innerHTML=face1('awa')+`<span>${sel===-2?'Où ?':'Pompe ×'+(S.pump||0)}</span>`;pb.setAttribute('aria-label',`Pompe d'Awa, reste ${S.pump||0}`);
+  pb.innerHTML=face1('awa')+`<span>${sel===-2?T('Où ?'):T('Pompe')+' ×'+(S.pump||0)}</span>`;pb.setAttribute('aria-label',T`Pompe d'Awa, reste ${S.pump||0}`);
   for(const[id,name,uses]of[['cat','Biscuit','changer les pièces'],['malo','Malo','poser un rocher'],['zoe','Zoé','calmer la prochaine marée']]){
     const b=$(id),n=S.help?.[id];b.style.display=n===undefined||S.tut?'none':'flex';
-    b.innerHTML=face1(id)+`<span>${id==='malo'?(sel===-3?'Où ?':'Rocher'):id==='zoe'?'Phare':'Pièces'}${n>1?' ×'+n:''}</span>`;b.disabled=!n;b.setAttribute('aria-label',`${name} : ${uses}, reste ${n||0}`);
+    b.innerHTML=face1(id)+`<span>${T(id==='malo'?(sel===-3?'Où ?':'Rocher'):id==='zoe'?'Phare':'Pièces')}${n>1?' ×'+n:''}</span>`;b.disabled=!n;b.setAttribute('aria-label',T`${name} : ${T(uses)}, reste ${n||0}`);
     b.classList.toggle('sel',id==='malo'&&sel===-3);b.classList.toggle('urgent',id==='cat'&&!canPump()&&stuck()&&canHelp());
   }
   pb.classList.toggle('sel',sel===-2);
   const need=canPump()&&stuck();pb.classList.toggle('urgent',need);
-  if(need&&sel!==-2)$('msg').textContent='Plus de place ! Touchez la pompe, puis une zone inondée.';pb.disabled=!S.pump;pb.style.opacity=S.pump?1:.45;
-  $('score').textContent=showGoal()?`${S.score}/${goal()}`:S.score;$('scoreof').textContent=showGoal()?(S.score>=goal()?'⭐':'☆'):'Score :';$('scoreof').parentNode.classList.toggle('done',showGoal()&&S.score>=goal());$('stats').classList.toggle('long',S.score>9999);$('level').textContent=S.endless?'♾️':S.level||1;$('levels').classList.toggle('fresh',SCENES.some(x=>unlocked(x)&&!told.includes(x.after)));
+  if(need&&sel!==-2)$('msg').textContent=T('Plus de place ! Touchez la pompe, puis une zone inondée.');pb.disabled=!S.pump;pb.style.opacity=S.pump?1:.45;
+  $('score').textContent=showGoal()?`${S.score}/${goal()}`:S.score;$('scoreof').textContent=showGoal()?(S.score>=goal()?'⭐':'☆'):T('Score :');$('scoreof').parentNode.classList.toggle('done',showGoal()&&S.score>=goal());$('stats').classList.toggle('long',S.score>9999);$('level').textContent=S.endless?'♾️':S.level||1;$('levels').classList.toggle('fresh',SCENES.some(x=>unlocked(x)&&!told.includes(x.after)));
   $('tides').textContent=S.tut?'-':S.tides+(S.endless?'':'/'+goalTides());
 $('over').style.display=S.over?'flex':'none';
-  if($('why').textContent!==S.over)starry(S.over,(S.won&&rescue()?1.8:.9)+(fx.giant?.6:0));
+  // S.over reste en français dans la sauvegarde, et se traduit à l'affichage
+  const why=['Plus de place pour vos pièces','Le village est sous l\'eau','Sauvetage réussi !','Île sauvée !'].reduce((a,x)=>a.replace(x,T(x)),S.over);
+  if($('why').textContent!==why)starry(why,(S.won&&rescue()?1.8:.9)+(fx.giant?.6:0));
   $('who').innerHTML=S.over?portrait(visitor()[0],'',S.won?'joie':'triste'):'';
   const top=S.endless&&S.over&&!S.done?(S.done=true,S.top=keepRecord()):S.top;
-  if(S.endless&&S.over)$('final').innerHTML=`<b>${S.landed?`${S.landed} voisin${S.landed>1?'s':''} sauvé${S.landed>1?'s':''}\u00a0!`:'Personne n\'a pu accoster.'}</b><br>${top?'🏆 Nouveau record\u00a0!':`Record : ${record()?.n||0}`}<br>${S.tides} marées · Score : ${S.score}`;
+  if(S.endless&&S.over)$('final').innerHTML=`<b>${S.landed?T`${S.landed} voisin${S.landed>1?'s':''} sauvé${S.landed>1?'s':''}\u00a0!`:T('Personne n\'a pu accoster.')}</b><br>${top?T('🏆 Nouveau record\u00a0!'):T`Record : ${record()?.n||0}`}<br>${T`${S.tides} marées · Score : ${S.score}`}`;
   else if(S.won&&!S.day){
     // les 3 étoiles, une par ligne, avec ce qui a manqué
     const n=late(),mark=(ok,yes,no)=>`<span${ok?'':' class="no"'}>${ok?'⭐ '+yes:'☆ '+no}</span>`;
-    $('final').innerHTML=`<span class="marks">${[mark(1,visitor()[1]+' est à l\'abri'),mark(n<1,'Arrivée à l\'heure',`${n} marée${n>1?'s':''} de retard`),mark(S.base>=goal(),`Score ${pts(S.base)} : objectif ${pts(goal())}`,`Score ${pts(S.base)}, il fallait ${pts(goal())}`)].join('<br>')}</span>${S.gift?`<br>${S.gift} Trésor de la mer\u00a0! +500`:''}${S.score!==S.base?`<br>Score final : ${pts(S.score)}`:''}`;
+    $('final').innerHTML=`<span class="marks">${[mark(1,T`${T(visitor()[1])} est à l'abri`),mark(n<1,T('Arrivée à l\'heure'),T`${n} marée${n>1?'s':''} de retard`),mark(S.base>=goal(),T`Score ${pts(S.base)} : objectif ${pts(goal())}`,T`Score ${pts(S.base)}, il fallait ${pts(goal())}`)].join('<br>')}</span>${S.gift?`<br>${S.gift} ${T('Trésor de la mer\u00a0!')} +500`:''}${S.score!==S.base?`<br>${T`Score final : ${pts(S.score)}`}`:''}`;
   }
-  else $('final').innerHTML=S.over?`<b>${visitor()[1]} ${S.won?'est à l\'abri\u00a0!':'attend encore au large.'}</b><br>${S.duel?'Défi entre amis':S.day?'Défi du '+dayName(S.day):'Niveau '+S.level} · Score : ${S.score}${S.vs===undefined?'':`<br>${verdict(S.score,S.vs).join(' ')} Votre ami : ${pts(S.vs)}`}${S.gift?`<br>${S.gift} Trésor de la mer\u00a0! +500`:''}`:'';
-  $('again').textContent=S.day?'Continuer':S.endless?'Rejouer':S.won?'Niveau suivant':'Réessayer';
-  $('share').style.display=S.day&&!S.duel?'block':'none';$('duel').textContent=duelLabel(S);$('duelhow').style.display=S.duel?'block':'none';
-  $('rankhow').textContent=SEEN_BY;$('rankhow').style.display=S.day&&!S.duel?'block':'none';$('rank').style.display=S.over&&S.day&&!S.duel?'block':'none';
+  else $('final').innerHTML=S.over?`<b>${T(visitor()[1])} ${T(S.won?'est à l\'abri\u00a0!':'attend encore au large.')}</b><br>${S.duel?T('Défi entre amis'):S.day?T`Défi du ${dayName(S.day)}`:T`Niveau ${S.level}`} · ${T`Score : ${S.score}`}${S.vs===undefined?'':`<br>${verdict(S.score,S.vs).map(T).join(' ')} ${T`Votre ami : ${pts(S.vs)}`}`}${S.gift?`<br>${S.gift} ${T('Trésor de la mer\u00a0!')} +500`:''}`:'';
+  $('again').textContent=T(S.day?'Continuer':S.endless?'Rejouer':S.won?'Niveau suivant':'Réessayer');
+  $('share').style.display=S.day&&!S.duel?'block':'none';$('duel').textContent=T(duelLabel(S));$('duelhow').style.display=S.duel?'block':'none';
+  $('rankhow').textContent=T(SEEN_BY);$('rankhow').style.display=S.day&&!S.duel?'block':'none';$('rank').style.display=S.over&&S.day&&!S.duel?'block':'none';
   const site=built()>builtSeen;
   $('home').style.display=S.won&&!S.day?'':'none';$('home').classList.toggle('fresh',site);
-  $('home').textContent=site?`🔨 Construit : ${BUILDS[built()-1][1].replace(/^L(es|a|e) /,m=>m.toLowerCase())}\u00a0!`:`🏘️ ${nextBuild()}`;
+  $('home').textContent=site?'🔨 '+T`Construit : ${within(BUILDS[built()-1][1])}\u00a0!`:`🏘️ ${nextBuild()}`;
   $('home').onclick=()=>{openVillage();render()};
-  if(S.endless&&S.over){$('home').style.display='';$('home').classList.remove('fresh');$('home').textContent='🗺️ Retour aux niveaux';$('home').onclick=()=>start(null,savedLevel())}
+  if(S.endless&&S.over){$('home').style.display='';$('home').classList.remove('fresh');$('home').textContent=T('🗺️ Retour aux niveaux');$('home').onclick=()=>start(null,savedLevel())}
   rateFirst();
   document.querySelectorAll('.party').forEach(e=>e.remove());
   if(S.won)for(let i=0;i<18;i++){const e=document.createElement('span');e.className='party';e.textContent=['🎉','⭐','🐚','🌴'][i%4];e.style.cssText=`left:${Math.random()*92}%;animation-delay:${.9+Math.random()*2}s`;$('over').appendChild(e)}
@@ -1839,9 +1998,9 @@ addEventListener('pointercancel',()=>{if(drag){stopDrag();render()}});
 addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,img'))e.preventDefault()});
 document.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
 $('cat').onclick=askCat;$('zoe').onclick=askZoe;
-$('malo').onclick=()=>{if(S.help?.malo&&!S.over){sel=sel===-3?-1:-3;$('msg').textContent=sel===-3?'Touchez une case libre : la mer ne casse pas un rocher.':'';render()}};
+$('malo').onclick=()=>{if(S.help?.malo&&!S.over){sel=sel===-3?-1:-3;$('msg').textContent=sel===-3?T('Touchez une case libre : la mer ne casse pas un rocher.'):'';render()}};
 $('pump').onclick=()=>{if(S.pump&&!S.over){
-  if(!canPump()){$('msg').textContent='Rien à pomper : votre île est au sec.';return}
+  if(!canPump()){$('msg').textContent=T('Rien à pomper : votre île est au sec.');return}
   sel=sel===-2?-1:-2;render()}};
 $('board').addEventListener('click',e=>{
   const spot=cellAt(e);
@@ -1850,7 +2009,7 @@ $('board').addEventListener('click',e=>{
   const p=S.hand[sel];if(sel<0||!p)return;
   const[r,c]=rc(spot),[h,w]=size(p);
   const g=geo(),o=snap(p,g.x+(c-(w-1>>1))*g.step,g.y+(r-(h-1>>1))*g.step);
-  if(!o||!place(sel,...o))$('msg').textContent=S.tut?'Posez la pièce sur les cases qui clignotent.':'La pièce ne rentre pas ici.';
+  if(!o||!place(sel,...o))$('msg').textContent=T(S.tut?'Posez la pièce sur les cases qui clignotent.':'La pièce ne rentre pas ici.');
 });
 $('help').onclick=recap;$('levels').onclick=openMap;
 $('tutobtn').onclick=()=>S.wait||(S.tut>=3&&S.tut<4)?tutorial(S.tut+1):endTuto();
@@ -1860,7 +2019,7 @@ muteLabel();
 const musicLabel=()=>$('music').classList.toggle('off',!music);
 $('music').onclick=()=>{music=!music;musicLabel();try{ctx().resume();localStorage.setItem('ile-musique',music?'1':'0')}catch(e){}};
 musicLabel();
-$('mode').onclick=()=>confirmLoss(storm?'Passer en mode calme ?':'Passer en mode tempête ?','Changer de mode',()=>{storm=!storm;try{store.setItem('ile-mode',storm?'tempete':'calme')}catch(e){}replay();$('msg').textContent=storm?'⛈️ Mode tempête : chrono et score ×2.':'🌤️ Mode calme : sans chrono.'});
+$('mode').onclick=()=>confirmLoss(storm?'Passer en mode calme ?':'Passer en mode tempête ?','Changer de mode',()=>{storm=!storm;try{store.setItem('ile-mode',storm?'tempete':'calme')}catch(e){}replay();$('msg').textContent=T(storm?'⛈️ Mode tempête : chrono et score ×2.':'🌤️ Mode calme : sans chrono.')});
 addEventListener('pointerup',()=>{try{ctx().resume()}catch(e){}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame();if(audio)document.hidden?audio.suspend():audio.resume()});
 $('daily').onclick=openDay;$('share').onclick=()=>shareDay(S);$('duel').onclick=()=>sendDuel(S);$('rank').onclick=()=>ranking(S);
@@ -1907,7 +2066,7 @@ function labSkip(win){
     PATH().forEach(i=>{if(S.g[i]===W)S.g[i]=0});S.warn=[];if(S.lamps)S.lit=[...S.lamps];if(S.shells)S.pearls=[...S.shells];
     if(S.giant>=0){delete S.giant;S.calmed=true}
     flood();sound('gagne',.6);
-  }else{plan();$('msg').textContent='🧪 Prochaine marée : la dernière du niveau.'}
+  }else{plan();$('msg').textContent=T('🧪 Prochaine marée : la dernière du niveau.')}
   render();
 }
 function openLab(){
@@ -1929,10 +2088,10 @@ function openLab(){
 function title(){
   const h=$('title');
   if(LIVE)return;
-  h.innerHTML=lab?'<button>🧪 Essai</button><button aria-label="Niveau suivant">⏭</button>':`<span>Sauve ton île<small>${VERSION} · ${REPERE}</small></span><button aria-label="Mode essai">🧪</button>`;
+  h.innerHTML=lab?'<button>🧪 Essai</button><button aria-label="Niveau suivant">⏭</button>':`<span>${T('Sauve ton île')}<small>${VERSION} · ${REPERE}</small></span><button aria-label="Mode essai">🧪</button>`;
   const[a,b]=h.querySelectorAll('button');a.onclick=openLab;if(b)b.onclick=()=>labStart((S.level||0)+1);
 }
-function boot(d){recall();let seen;try{seen=store.getItem('ile-tuto')}catch(e){}if(d&&d.g&&!d.tut)start(d);else if(seen)start(onDay()||loadGame());else tutorial(1);checkLink();
+function boot(d){applyLang();recall();let seen;try{seen=store.getItem('ile-tuto')}catch(e){}if(d&&d.g&&!d.tut)start(d);else if(seen)start(onDay()||loadGame());else tutorial(1);checkLink();
   // jamais par-dessus un autre écran : une invitation ou une nouveauté passe d'abord, le nom attend l'ouverture suivante
   if(!wasSeen('nom')&&['card','story'].every(x=>$(x).style.display!=='flex'))hello()}
 window.claude?.hot?.snapshot(()=>lab?null:S);
