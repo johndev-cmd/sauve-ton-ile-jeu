@@ -134,6 +134,8 @@ header{position:relative;left:50%;transform:translateX(-50%);width:min(100vw - 2
 #bar #tide{white-space:nowrap;padding:8px 4px}
 @media (max-width:350px){#bar #tide{font-size:14px}}
 @media (max-height:600px){body{padding-top:6px;padding-bottom:6px}#msg{height:32px;line-height:16px;margin-top:4px;font-size:13px}.tut #msg{height:16px}#tuto{font-size:14px;line-height:1.3;padding:8px}}
+/* écran bas, comme dans le navigateur d'Instagram ou de TikTok : sans le titre, la pièce du tuto reste à l'écran */
+@media (max-height:600px){.tut header{display:none}.tut #tuto{margin-top:0}}
 #card .emo,#rate .emo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
 #card .emo button,#rate .emo button{margin:0;padding:12px 4px;font-size:14px;line-height:1.25}
 #card .emo span,#rate .emo span{display:block;font-size:38px;line-height:1.2}
@@ -1010,7 +1012,7 @@ const LIVE=location.hostname.endsWith('.github.io');
 // APPLI : dans l'appli Android, qui sert le jeu sous la même adresse (dossier android/)
 const APPLI=!!window.Appli;
 // VERSION part avec chaque avis, au début du mot : à changer à chaque nouvelle version
-const VERSION='v0.20';
+const VERSION='v0.21';
 // REPERE : heure de la mise à jour, affichée sous le titre hors de l'adresse publique ; à changer à chaque envoi sur la page privée
 const REPERE='01/01, 20:44';
 const ASK_AFTER=3;
@@ -1036,6 +1038,11 @@ const counted={},once=what=>{if(!counted[what]){counted[what]=1;count(what)}};
 let wins=0;
 // fin d'une partie : le son, puis le total. 1, 3, 5 et 10 niveaux réussis dans la même visite disent si le jeu retient.
 const finish=()=>{sound(S.won?'gagne':'perdu',.6);if(S.endless)return;count(S.won?'gagne':'perdu');if(S.won&&[1,3,5,10].includes(++wins))count('gagne'+wins)};
+// le premier toucher distingue une personne d'un robot qui charge la page ; 10 secondes, d'un départ immédiat
+// une page chargée d'avance par TikTok ou Instagram et jamais montrée n'est pas une ouverture
+const ouvre=()=>{if(!document.hidden)return once('ouverture');document.addEventListener('visibilitychange',ouvre,{once:true})};
+addEventListener('pointerdown',()=>once('touche'),{once:true,capture:true});
+setTimeout(()=>{if(!document.hidden)count('sec10')},1e4);
 for(const m of[1,5,15])setTimeout(()=>{if(!document.hidden)count('min'+m)},m*6e4);
 // Classement du défi du jour : les 10 meilleurs scores, et la place du joueur en dessous. Il repart de zéro chaque jour.
 // On peut lire le classement sans rien envoyer. Le score part seulement avec « Publier mon score », sous un nom donné
@@ -1054,9 +1061,9 @@ const myName=()=>{try{return store.getItem('ile-nom')||nameS}catch(e){return nam
 const setName=code=>{nameS=code;try{store.setItem('ile-nom',code)}catch(e){}};
 // Première ouverture : un nom déjà prêt, à garder ou à changer. Ceux qui jouaient avant cette nouveauté le voient aussi, une seule fois.
 function hello(done){
-  const next=()=>{markSeen('nom');done?.()};
+  const next=()=>{once('accueil');markSeen('nom');done?.()};
   openCard(`<div class="big">👋</div><h3>${S.tut?'Bienvenue\u00a0!':'Votre nom de joueur'}</h3><p>${S.tut?'Voici votre nom de joueur\u00a0:':'Nouveau\u00a0: vous pouvez le composer vous-même.'}</p><p class="mine">${nick(myName())}</p><p class="small">Il reste sur votre téléphone, sauf si vous publiez un score au classement.</p>`,
-    [['Jouer avec ce nom',next],['✏️ Changer de nom',()=>{markSeen('nom');chooseName(done)}],...(APPLI?[]:[[TESTEUR,()=>becomeTester(()=>hello(done))]]),[otherLang(),()=>{setLang();hello(done)}]]);
+    [['Jouer avec ce nom',next],['✏️ Changer de nom',()=>{once('accueil');markSeen('nom');chooseName(done)}],...(APPLI?[]:[[TESTEUR,()=>becomeTester(()=>hello(done))]]),[otherLang(),()=>{setLang();hello(done)}]]);
   $('box').lastChild.className='soft';
   if(!APPLI)$('box').lastChild.previousSibling.className='test';
 }
@@ -2629,7 +2636,7 @@ function title(){
   const[a,b]=h.querySelectorAll('button');a.onclick=openLab;if(b)b.onclick=()=>labStart((S.level||0)+1);
 }
 $('testeur').onclick=()=>becomeTester();
-function boot(d){count('ouverture');applyLang();recall();let seen;try{seen=store.getItem('ile-tuto')}catch(e){}if(d&&d.g&&!d.tut)start(d);else if(seen)start(onDay()||loadGame());else tutorial(1);checkLink();
+function boot(d){ouvre();applyLang();recall();let seen;try{seen=store.getItem('ile-tuto')}catch(e){}if(d&&d.g&&!d.tut)start(d);else if(seen)start(onDay()||loadGame());else tutorial(1);checkLink();
   // jamais par-dessus un autre écran : une invitation ou une nouveauté passe d'abord, le nom attend l'ouverture suivante
   if(['card','story'].every(x=>$(x).style.display!=='flex'))welcome();else afterScreens(firstAge)}
 window.claude?.hot?.snapshot(()=>lab?null:S);
