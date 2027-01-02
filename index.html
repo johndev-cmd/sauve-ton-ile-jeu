@@ -88,7 +88,7 @@ button{padding:9px 13px}
 #aides button{display:none;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;min-width:0;padding:3px 2px 4px;font-size:13px;line-height:1.1;white-space:nowrap}
 #aides svg{width:34px;height:34px;flex:none}
 #testeur{display:none;position:relative;left:50%;transform:translateX(-50%);width:min(100vw - 24px,420px);margin-top:10px;padding:10px;background:#145074;color:#fff;font-size:15px}
-#card .test{background:#0e3a53;color:#fff}
+#card .test{background:#0e3a53;color:#fff}#card .go{font-size:clamp(17px,5.4vw,20px);padding:15px 8px;width:calc(100% - 8px)}#card .nom{white-space:nowrap}#card .test+.small{margin-top:10px}#card .test+.small~.soft,#card .go+.small~.soft{padding:10px 8px;font-size:14px}#card .go+.small{margin-top:10px}
 .aide{flex:1;background:#d9f2c7}.aide:disabled{opacity:.4}.aide.sel{outline:3px solid #fff}.aide.urgent{background:#ffd166;animation:pulse .7s infinite alternate}
 #pump.sel{outline:3px solid #fff}
 .c.mang{background:#2f8f5b;box-shadow:inset 0 -5px 0 #0004;font-size:17px;padding-bottom:7px}
@@ -490,7 +490,7 @@ const DICO={
 // nom du joueur. Même ordre que NAMES ; Hibou et Chouette donnent tous deux « owl », d'où Night Owl.
 'Tortue':'Turtle','Loutre':'Otter','Dauphin':'Dolphin','Crabe':'Crab','Mouette':'Seagull','Pieuvre':'Octopus','Morse':'Walrus','Toucan':'Toucan','Perroquet':'Parrot','Flamant':'Flamingo','Renard':'Fox','Panda':'Panda','Koala':'Koala','Hérisson':'Hedgehog','Écureuil':'Squirrel','Chouette':'Owl','Lama':'Llama','Tigre':'Tiger','Homard':'Lobster','Pélican':'Pelican','Pingouin':'Penguin','Hibou':'Night Owl','Lynx':'Lynx','Colibri':'Hummingbird','Papillon':'Butterfly','Coccinelle':'Ladybug','Castor':'Badger','Hippocampe':'Seahorse','Girafe':'Giraffe','Zèbre':'Zebra',
 'Rapide':'Swift','Agile':'Nimble','Habile':'Clever','Tranquille':'Calm','Magique':'Magic','Sage':'Wise','Célèbre':'Famous','Invincible':'Invincible','Solide':'Sturdy','Tenace':'Plucky','Espiègle':'Cheeky','Fantastique':'Fantastic','Drôle':'Funny','Sublime':'Splendid','Acrobate':'Acrobatic','Intrépide':'Fearless','Téméraire':'Daring','Magnifique':'Magnificent','Volcanique':'Volcanic','Électrique':'Electric','Comique':'Comical','Aimable':'Friendly','Unique':'Unique','Pirate':'Pirate','Nomade':'Wandering','Exotique':'Exotic','Zen':'Zen','Mystique':'Mystic','Héroïque':'Heroic','Énergique':'Energetic',
-'Joueur mystère':'Mystery Player','Bienvenue !':'Welcome!','Votre nom de joueur':'Your player name','Voici votre nom de joueur :':'Here\'s your player name:','Nouveau : vous pouvez le composer vous-même.':'New: you can now make your own.','Il reste sur votre téléphone, sauf si vous publiez un score au classement.':'It stays on your phone unless you publish a score on the leaderboard.','Jouer avec ce nom':'Play with this name','✏️ Changer de nom':'✏️ Change name',
+'Joueur mystère':'Mystery Player','Bienvenue sur votre île !':'Welcome to your island!','Glissez les pièces pour repousser la mer et sauver le village.':'Drag the pieces to push back the sea and save the village.','▶ Jouer gratuitement':'▶ Play for free','Votre nom de joueur':'Your player name','Votre nom de joueur :':'Your player name:','Nouveau : vous pouvez le composer vous-même.':'New: you can now make your own.','Il reste sur votre téléphone, sauf si vous publiez un score au classement.':'It stays on your phone unless you publish a score on the leaderboard.','Jouer avec ce nom':'Play with this name','✏️ Changer de nom':'✏️ Change name',
 '✏️ Mon nom de joueur':'✏️ My player name','Touchez un animal et un adjectif. Le jeu ajoute un numéro.':'Tap an animal and a word to go with it. The game adds a number.','Animal':'Animal','Adjectif':'Adjective','Choisir ce nom':'Use this name','🎲 Au hasard':'🎲 Surprise me','Garder mon nom':'Keep my name','Changer de nom':'Change name',
 // classement
 'Votre score n\'est publié que si vous le voulez, sous un nom de jeu fait de mots proposés, jamais le vôtre.':'Your score is only published if you want it to be, under a made-up player name, never your own.',
@@ -1012,7 +1012,7 @@ const LIVE=location.hostname.endsWith('.github.io');
 // APPLI : dans l'appli Android, qui sert le jeu sous la même adresse (dossier android/)
 const APPLI=!!window.Appli;
 // VERSION part avec chaque avis, au début du mot : à changer à chaque nouvelle version
-const VERSION='v0.22';
+const VERSION='v0.23';
 // REPERE : heure de la mise à jour, affichée sous le titre hors de l'adresse publique ; à changer à chaque envoi sur la page privée
 const REPERE='01/01, 20:44';
 const ASK_AFTER=3;
@@ -1061,11 +1061,17 @@ const myName=()=>{try{return store.getItem('ile-nom')||nameS}catch(e){return nam
 const setName=code=>{nameS=code;try{store.setItem('ile-nom',code)}catch(e){}};
 // Première ouverture : un nom déjà prêt, à garder ou à changer. Ceux qui jouaient avant cette nouveauté le voient aussi, une seule fois.
 function hello(done){
-  const next=()=>{once('accueil');markSeen('nom');done?.()};
-  openCard(`<div class="big">👋</div><h3>${S.tut?'Bienvenue\u00a0!':'Votre nom de joueur'}</h3><p>${S.tut?'Voici votre nom de joueur\u00a0:':'Nouveau\u00a0: vous pouvez le composer vous-même.'}</p><p class="mine">${nick(myName())}</p><p class="small">Il reste sur votre téléphone, sauf si vous publiez un score au classement.</p>`,
-    [['Jouer avec ce nom',next],['✏️ Changer de nom',()=>{once('accueil');markSeen('nom');chooseName(done)}],...(APPLI?[]:[[TESTEUR,()=>becomeTester(()=>hello(done))]]),[otherLang(),()=>{setLang();hello(done)}]]);
+  const fin=f=>()=>{once('accueil');markSeen('nom');f?.()},change=['✏️ Changer de nom',fin(()=>chooseName(done))];
+  const ici='Il reste sur votre téléphone, sauf si vous publiez un score au classement.',autres=[...(APPLI?[]:[[TESTEUR,()=>becomeTester(()=>hello(done))]])],langue=[otherLang(),()=>{setLang();hello(done)}];
+  if(S.tut){
+    // nouveau joueur, souvent arrivé par une pub : le jeu en une phrase et un grand bouton d'abord, le nom en dessous
+    openCard(`<div class="big">🏝️</div><h3>Bienvenue sur votre île\u00a0!</h3><p>Glissez les pièces pour repousser la mer et sauver le village.</p>`,[['▶ Jouer gratuitement',fin(done)],...autres,change,langue]);
+    $('box').querySelector('button').classList.add('go');
+    const nom=document.createElement('p');nom.className='small';nom.innerHTML=`Votre nom de joueur\u00a0: <b class="nom">${nick(myName())}</b><br>${ici}`;tr(nom);
+    $('box').lastChild.previousSibling.className='soft';$('box').insertBefore(nom,$('box').lastChild.previousSibling);
+  }else openCard(`<div class="big">👋</div><h3>Votre nom de joueur</h3><p>Nouveau\u00a0: vous pouvez le composer vous-même.</p><p class="mine">${nick(myName())}</p><p class="small">${ici}</p>`,[['Jouer avec ce nom',fin(done)],change,...autres,langue]);
   $('box').lastChild.className='soft';
-  if(!APPLI)$('box').lastChild.previousSibling.className='test';
+  if(!APPLI)[...$('box').querySelectorAll('button')].find(b=>b.dataset.fr===TESTEUR).className='test';
 }
 // à l'ouverture : le nom une seule fois, puis l'âge si le jeu a des bonus et ne le connaît pas (nouveau joueur, ou nouvelle année)
 function welcome(done){
