@@ -1012,7 +1012,7 @@ const LIVE=location.hostname.endsWith('.github.io');
 // APPLI : dans l'appli Android, qui sert le jeu sous la même adresse (dossier android/)
 const APPLI=!!window.Appli;
 // VERSION part avec chaque avis, au début du mot : à changer à chaque nouvelle version
-const VERSION='v0.21';
+const VERSION='v0.22';
 // REPERE : heure de la mise à jour, affichée sous le titre hors de l'adresse publique ; à changer à chaque envoi sur la page privée
 const REPERE='01/01, 20:44';
 const ASK_AFTER=3;
@@ -1838,8 +1838,9 @@ function dayPicture(d){
     box(a+2,b+2,k-4,k-4,v===W?'#2280b8':v===R?'#8d99a6':v>0&&v<9?COLORS[v-1]:'#e8d29a',14);
     const icon=i===V?'🏠':v===R?'🪨':'';if(icon){x.font='50px system-ui,sans-serif';x.fillStyle='#000';x.fillText(icon,a+k/2,b+k/2+3)}
   });
-  text(d.won?T('Île sauvée !')+' '+'⭐'.repeat(d.won):T`🌊 ${d.tides} marée${d.tides>1?'s':''} sur ${4+DAY_LEVEL}`,1090,68);
-  text(T`Score : ${d.score}`,1185,56,'#ffd166');text(T('Et vous, quel score ?'),1275,42,'#cfe6f2',400);
+  text(d.won?T('Île sauvée !')+' '+'⭐'.repeat(d.won):T`🌊 ${d.tides} marée${d.tides>1?'s':''} sur ${4+DAY_LEVEL}`,1072,68);
+  text(T`Score : ${d.score}`,1154,56,'#ffd166');text(T('Et vous, quel score ?'),1224,42,'#cfe6f2',400);
+  text('@sauvetonile',1296,48);
   return cv;
 }
 function shareDay(d){
