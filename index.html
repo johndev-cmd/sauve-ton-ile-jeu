@@ -87,6 +87,8 @@ button{padding:9px 13px}
 #pump{display:none;flex:1;background:#7fd0f5}
 #aides button{display:none;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;min-width:0;padding:3px 2px 4px;font-size:13px;line-height:1.1;white-space:nowrap}
 #aides svg{width:34px;height:34px;flex:none}
+#testeur{display:none;position:relative;left:50%;transform:translateX(-50%);width:min(100vw - 24px,420px);margin-top:10px;padding:10px;background:#145074;color:#fff;font-size:15px}
+#card .test{background:#0e3a53;color:#fff}
 .aide{flex:1;background:#d9f2c7}.aide:disabled{opacity:.4}.aide.sel{outline:3px solid #fff}.aide.urgent{background:#ffd166;animation:pulse .7s infinite alternate}
 #pump.sel{outline:3px solid #fff}
 .c.mang{background:#2f8f5b;box-shadow:inset 0 -5px 0 #0004;font-size:17px;padding-bottom:7px}
@@ -408,6 +410,9 @@ body.glace{background:linear-gradient(#3b8fb8,#1b587f 45%,#0d3350)}
 #turn{display:none;position:fixed;inset:0;z-index:50;background:#0e3a53;color:#fff;align-items:center;justify-content:center;text-align:center;font-size:20px;font-weight:700;padding:24px}
 @media (orientation:landscape) and (max-height:480px) and (min-width:520px) and (pointer:coarse){#turn{display:flex}}
 @media (min-height:601px) and (max-height:680px){#msg{margin-top:4px}#aides{margin-top:5px}}
+@media (max-height:680px){#testeur{margin-top:5px;padding:6px 10px}}
+/* écran bas : dès qu'une aide s'affiche, la place manque ; le bouton reste à l'accueil et dans le rappel */
+@media (max-height:600px){#aides:has(button[style*="flex"])+#testeur{display:none!important}}
 /* Bonus */
 #aides .offre{position:relative}#aides .offre::after{content:"+1";position:absolute;right:-5px;top:-8px;background:#ffd166;color:#0e3a53;border-radius:9px;padding:0 6px;font-size:12px;line-height:18px;font-weight:800}
 #chance{background:#fff2;color:#fff}
@@ -426,6 +431,7 @@ body.glace{background:linear-gradient(#3b8fb8,#1b587f 45%,#0d3350)}
 <div id="msg"></div>
 <div id="tray"></div>
 <div id="aides"><button id="cat" class="aide"></button><button id="malo" class="aide"></button><button id="zoe" class="aide"></button><button id="pump"></button></div>
+<button id="testeur">📱 Devenir testeur Android</button>
 </main>
 <div id="ghost"></div>
 <div id="turn">📱 Tournez votre téléphone pour jouer</div>
@@ -477,7 +483,8 @@ const DICO={
 'Merci ! Un mot à ajouter ?':'Thank you! Anything to add?','Facultatif. Votre avis part sans votre nom, avec le niveau atteint. N\'écrivez ni nom, ni adresse, ni téléphone.':'Optional. Your feedback is sent without your name, along with the level you reached. Don\'t write any name, address or phone number.','Votre message':'Your message','Envoyer mon avis':'Send my feedback','Ne pas envoyer':'Don\'t send',
 'Envie de tester la version Android ?':'Want to test the Android version?','C\'est ouvert et gratuit. Il suffit de rester inscrit 14 jours et de jouer un peu.':'It\'s open and free. Just stay signed up for 14 days and play a little.','Votre adresse Google':'Your Google address','J\'ai 18 ans ou plus et j\'accepte que mon adresse serve à ce test.':'I am 18 or older and I agree to my address being used for this test.','Que devient mon adresse ?':'What happens to my address?',
 'Elle sert seulement à vous inscrire au test et à vous écrire à ce sujet. Elle est vue par <b class="nom"></b>, créateur du jeu, et par Google, qui peut la traiter hors d\'Europe (<a href="https://policies.google.com/privacy/frameworks?hl=fr" target="_blank" rel="noopener">garanties</a>). Elle est effacée au plus tard le 30 avril 2027. Vous pouvez changer d\'avis, la consulter, la corriger, la récupérer ou la faire effacer en écrivant à <b class="contact"></b>, ou vous plaindre à l\'<a href="https://www.autoriteprotectiondonnees.be/citoyen/agir/introduire-une-plainte" target="_blank" rel="noopener">Autorité de protection des données</a>.':'It is only used to sign you up for the test and to write to you about it. It is seen by <b class="nom"></b>, creator of the game, and by Google, which may process it outside Europe (<a href="https://policies.google.com/privacy/frameworks?hl=en" target="_blank" rel="noopener">safeguards</a>). It is deleted by April 30, 2027 at the latest. You can change your mind, or view, correct, retrieve or delete it, by writing to <b class="contact"></b>, or file a complaint with the <a href="https://www.dataprotectionauthority.be/citizen" target="_blank" rel="noopener">Belgian Data Protection Authority</a>.',
-'Maquette : mettez une fausse adresse, rien n\'est envoyé.':'Demo: use a fake address, nothing is sent.','Je participe':'Count me in','Non merci':'No thanks','Vérifiez votre adresse.':'Please check your address.','Cochez la case pour participer.':'Tick the box to take part.','Plus que 2 étapes !':'Just 2 more steps!','Sur votre téléphone Android, avec cette même adresse Google :':'On your Android phone, with this same Google address:','1. Rejoindre le groupe':'1. Join the group','Groupe rejoint ? Passez à l\'étape 2, même si la page semble vide.':'Joined the group? Go to step 2, even if the page looks empty.','2. Installer le jeu':'2. Install the game','Touchez « Devenir testeur », puis le lien du Play Store. Si le jeu n\'est pas disponible, réessayez un peu plus tard : Google met parfois un moment à ouvrir l\'accès.':'Tap “Become a tester”, then the Play Store link. If the game isn\'t available, try again a bit later: Google sometimes takes a while to open access.','Merci pour votre avis !':'Thanks for your feedback!','Maquette : rien n\'a été envoyé ni gardé.':'Demo: nothing was sent or kept.','Continuer à jouer':'Keep playing',
+'Maquette : mettez une fausse adresse, rien n\'est envoyé.':'Demo: use a fake address, nothing is sent.','Je participe':'Count me in','Non merci':'No thanks','📱 Devenir testeur Android':'📱 Become an Android tester','Réservé aux 18 ans et plus.':'For people aged 18 and over only.','C\'est gratuit, en 2 étapes, sur votre téléphone Android :':'It\'s free, in 2 steps, on your Android phone:','En rejoignant le groupe, vous donnez votre adresse Google à l\'équipe du jeu, seulement pour ce test.':'By joining the group, you give your Google address to the game team, for this test only.',
+'Vérifiez votre adresse.':'Please check your address.','Cochez la case pour participer.':'Tick the box to take part.','Plus que 2 étapes !':'Just 2 more steps!','Sur votre téléphone Android, avec cette même adresse Google :':'On your Android phone, with this same Google address:','1. Rejoindre le groupe':'1. Join the group','Groupe rejoint ? Passez à l\'étape 2, même si la page semble vide.':'Joined the group? Go to step 2, even if the page looks empty.','2. Installer le jeu':'2. Install the game','Touchez « Devenir testeur », puis le lien du Play Store. Si le jeu n\'est pas disponible, réessayez un peu plus tard : Google met parfois un moment à ouvrir l\'accès.':'Tap “Become a tester”, then the Play Store link. If the game isn\'t available, try again a bit later: Google sometimes takes a while to open access.','Merci pour votre avis !':'Thanks for your feedback!','Maquette : rien n\'a été envoyé ni gardé.':'Demo: nothing was sent or kept.','Continuer à jouer':'Keep playing',
 // nom du joueur. Même ordre que NAMES ; Hibou et Chouette donnent tous deux « owl », d'où Night Owl.
 'Tortue':'Turtle','Loutre':'Otter','Dauphin':'Dolphin','Crabe':'Crab','Mouette':'Seagull','Pieuvre':'Octopus','Morse':'Walrus','Toucan':'Toucan','Perroquet':'Parrot','Flamant':'Flamingo','Renard':'Fox','Panda':'Panda','Koala':'Koala','Hérisson':'Hedgehog','Écureuil':'Squirrel','Chouette':'Owl','Lama':'Llama','Tigre':'Tiger','Homard':'Lobster','Pélican':'Pelican','Pingouin':'Penguin','Hibou':'Night Owl','Lynx':'Lynx','Colibri':'Hummingbird','Papillon':'Butterfly','Coccinelle':'Ladybug','Castor':'Badger','Hippocampe':'Seahorse','Girafe':'Giraffe','Zèbre':'Zebra',
 'Rapide':'Swift','Agile':'Nimble','Habile':'Clever','Tranquille':'Calm','Magique':'Magic','Sage':'Wise','Célèbre':'Famous','Invincible':'Invincible','Solide':'Sturdy','Tenace':'Plucky','Espiègle':'Cheeky','Fantastique':'Fantastic','Drôle':'Funny','Sublime':'Splendid','Acrobate':'Acrobatic','Intrépide':'Fearless','Téméraire':'Daring','Magnifique':'Magnificent','Volcanique':'Volcanic','Électrique':'Electric','Comique':'Comical','Aimable':'Friendly','Unique':'Unique','Pirate':'Pirate','Nomade':'Wandering','Exotique':'Exotic','Zen':'Zen','Mystique':'Mystic','Héroïque':'Heroic','Énergique':'Energetic',
@@ -755,7 +762,7 @@ setInterval(()=>{
   if(S.time>0){if(S.time<=5)sound('tourne');tideText();return}
   if(drag)stopDrag();
   sel=-1;S.moves+=3-S.moves%3;S.hand=[piece(),piece(),piece()];$('msg').textContent=T('⏱ Trop tard : marée et nouvelles pièces !');
-  flood();checkStuck();if(S.over)sound(S.won?'gagne':'perdu',.6);render();
+  flood();checkStuck();if(S.over)finish();render();
 },1000);
 const $=id=>document.getElementById(id);
 const rc=i=>[i/N|0,i%N];
@@ -978,10 +985,23 @@ function recap(){
     ['🌤️ ⛈️ Les modes','Calme : sans chrono. Tempête : si le temps est écoulé, la marée arrive et vos pièces changent ; score ×2.'],
     ...NEWS.filter(x=>reached>=x.lvl).map(x=>[x.icon+' '+T(x.title),x.text]),
     ...(reached>=5?[['🌊 La vague géante',T('Tous les 5 niveaux.')+' '+GIANT(T('du côté des flèches'))]]:[])];
-  openCard(`<h3>Rappel</h3><button class="soft" id="rename">👤 ${nick(myName())} · ${T('Changer')}</button><div class="rule">`+rules.map(([t,d])=>`<details><summary>${t}</summary>${d}</details>`).join('')+`</div><p class="small">${privacy()}</p>`,[...(LIVE?[]:[['🧪 Mode essai',openLab]]),['Carte et histoire',openMap],['Revoir le tuto',()=>tutorial(1)],['💬 Donner mon avis',()=>opinion()],[otherLang(),()=>{setLang();recap()}],['Fermer']]);
+  openCard(`<h3>Rappel</h3><button class="soft" id="rename">👤 ${nick(myName())} · ${T('Changer')}</button><div class="rule">`+rules.map(([t,d])=>`<details><summary>${t}</summary>${d}</details>`).join('')+`</div><p class="small">${privacy()}</p>`,[...(LIVE?[]:[['🧪 Mode essai',openLab]]),['Carte et histoire',openMap],['Revoir le tuto',()=>tutorial(1)],['💬 Donner mon avis',()=>opinion()],...(APPLI?[]:[[TESTEUR,()=>becomeTester()]]),[otherLang(),()=>{setLang();recap()}],['Fermer']]);
   $('rename').onclick=()=>chooseName(recap);
 }
 const privacy=()=>`<a href="${EN()?'privacy':'confidentialite'}.html" target="_blank" rel="noopener">${T('Confidentialité')}</a>`;
+// les 2 étapes du test Android, après l'inscription comme depuis le bouton « Devenir testeur Android »
+const testLinks=()=>`<a class="lien" onclick="once('groupe')" href="https://groups.google.com/g/testeurs-sauve-ton-ile" target="_blank" rel="noopener">1. Rejoindre le groupe</a>
+  <p class="small">Groupe rejoint ? Passez à l'étape 2, même si la page semble vide.</p>
+  <a class="lien" onclick="once('installer')" href="https://play.google.com/apps/testing/com.sauvetonile.jeu" target="_blank" rel="noopener">2. Installer le jeu</a>
+  <p class="small">Touchez « Devenir testeur », puis le lien du Play Store. Si le jeu n'est pas disponible, réessayez un peu plus tard : Google met parfois un moment à ouvrir l'accès.</p>`;
+// jeu web seulement : dans l'appli Android, le joueur teste déjà
+const TESTEUR='📱 Devenir testeur Android';
+function becomeTester(done){
+  once('testeur');
+  openCard(`<h3>${TESTEUR}</h3><p><b>Réservé aux 18 ans et plus.</b></p><p>C'est gratuit, en 2 étapes, sur votre téléphone Android :</p>${testLinks()}
+    <p class="small">En rejoignant le groupe, vous donnez votre adresse Google à l'équipe du jeu, seulement pour ce test. ${privacy()}</p>`,[['Continuer à jouer',done]]);
+  $('box').lastChild.classList.add('soft');
+}
 // Avis du testeur : 3 questions à toucher, un mot libre, puis l'inscription au test Android.
 // RECEPTION : adresse du script reception/Code.gs. L'envoi n'est actif que sur l'adresse publique du jeu ;
 // ailleurs, comme sur la page claude.ai qui bloque les envois, c'est une maquette et rien ne part.
@@ -990,7 +1010,7 @@ const LIVE=location.hostname.endsWith('.github.io');
 // APPLI : dans l'appli Android, qui sert le jeu sous la même adresse (dossier android/)
 const APPLI=!!window.Appli;
 // VERSION part avec chaque avis, au début du mot : à changer à chaque nouvelle version
-const VERSION='v0.19';
+const VERSION='v0.20';
 // REPERE : heure de la mise à jour, affichée sous le titre hors de l'adresse publique ; à changer à chaque envoi sur la page privée
 const REPERE='01/01, 20:44';
 const ASK_AFTER=3;
@@ -1004,6 +1024,19 @@ const send=async data=>{
   const r=await fetch(RECEPTION,{...(data&&{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)}),signal:AbortSignal.timeout?.(15000)});
   const d=await r.json();if(!d.ok)throw 0;return d;
 };
+// Compteur anonyme (reception/Compteur.gs) : un mot, le nom de l'action, et rien d'autre. Jeu web public seulement.
+// La Belgique n'a pas d'exception pour les statistiques : ne jamais y mettre ce qui est lu sur le téléphone (sauvegarde,
+// niveau, langue, type d'appareil, page d'avant) ni de numéro de visiteur, sinon il faudrait demander l'accord du joueur.
+// Chaque mot doit avoir sa colonne dans l'onglet « Visites » et être décrit dans les deux pages de confidentialité.
+// La réponse n'est pas lue : un échec ne change rien pour le joueur.
+const COMPTEUR='https://script.google.com/macros/s/AKfycbwn4CADcqFifdJ3SVmUPWb-2gPH71vUrpET_L9B9yvTesRtnrMDHxHxAPbvnci0foOY/exec';
+const count=what=>{if(COMPTEUR&&LIVE&&!APPLI)fetch(COMPTEUR,{method:'POST',mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true,body:what}).catch(()=>{})};
+// une seule fois par visite : la mémoire est celle de la page, rien n'est gardé sur le téléphone
+const counted={},once=what=>{if(!counted[what]){counted[what]=1;count(what)}};
+let wins=0;
+// fin d'une partie : le son, puis le total. 1, 3, 5 et 10 niveaux réussis dans la même visite disent si le jeu retient.
+const finish=()=>{sound(S.won?'gagne':'perdu',.6);if(S.endless)return;count(S.won?'gagne':'perdu');if(S.won&&[1,3,5,10].includes(++wins))count('gagne'+wins)};
+for(const m of[1,5,15])setTimeout(()=>{if(!document.hidden)count('min'+m)},m*6e4);
 // Classement du défi du jour : les 10 meilleurs scores, et la place du joueur en dessous. Il repart de zéro chaque jour.
 // On peut lire le classement sans rien envoyer. Le score part seulement avec « Publier mon score », sous un nom donné
 // par le jeu : ni vrai nom, ni texte libre.
@@ -1023,8 +1056,9 @@ const setName=code=>{nameS=code;try{store.setItem('ile-nom',code)}catch(e){}};
 function hello(done){
   const next=()=>{markSeen('nom');done?.()};
   openCard(`<div class="big">👋</div><h3>${S.tut?'Bienvenue\u00a0!':'Votre nom de joueur'}</h3><p>${S.tut?'Voici votre nom de joueur\u00a0:':'Nouveau\u00a0: vous pouvez le composer vous-même.'}</p><p class="mine">${nick(myName())}</p><p class="small">Il reste sur votre téléphone, sauf si vous publiez un score au classement.</p>`,
-    [['Jouer avec ce nom',next],['✏️ Changer de nom',()=>{markSeen('nom');chooseName(done)}],[otherLang(),()=>{setLang();hello(done)}]]);
+    [['Jouer avec ce nom',next],['✏️ Changer de nom',()=>{markSeen('nom');chooseName(done)}],...(APPLI?[]:[[TESTEUR,()=>becomeTester(()=>hello(done))]]),[otherLang(),()=>{setLang();hello(done)}]]);
   $('box').lastChild.className='soft';
+  if(!APPLI)$('box').lastChild.previousSibling.className='test';
 }
 // à l'ouverture : le nom une seule fois, puis l'âge si le jeu a des bonus et ne le connaît pas (nouveau joueur, ou nouvelle année)
 function welcome(done){
@@ -1180,11 +1214,7 @@ function opinion(done){
   // les liens du test Android sont donnés tout de suite : l'inscrit n'attend pas l'e-mail
   const end=joined=>{
     const demo=LIVE?'':'<p class="small">Maquette : rien n\'a été envoyé ni gardé.</p>';
-    openCard(joined?`<div class="big">🎉</div><h3>Plus que 2 étapes !</h3><p>Sur votre téléphone Android, avec cette même adresse Google :</p>
-      <a class="lien" href="https://groups.google.com/g/testeurs-sauve-ton-ile" target="_blank" rel="noopener">1. Rejoindre le groupe</a>
-      <p class="small">Groupe rejoint ? Passez à l'étape 2, même si la page semble vide.</p>
-      <a class="lien" href="https://play.google.com/apps/testing/com.sauvetonile.jeu" target="_blank" rel="noopener">2. Installer le jeu</a>
-      <p class="small">Touchez « Devenir testeur », puis le lien du Play Store. Si le jeu n'est pas disponible, réessayez un peu plus tard : Google met parfois un moment à ouvrir l'accès.</p>${demo}`
+    openCard(joined?`<div class="big">🎉</div><h3>Plus que 2 étapes !</h3><p>Sur votre téléphone Android, avec cette même adresse Google :</p>${testLinks()}${demo}`
       :`<div class="big">🏝️</div><h3>Merci pour votre avis !</h3>${demo}`,[['Continuer à jouer',done]]);
     if(joined)$('box').lastChild.classList.add('soft');
   };
@@ -1635,6 +1665,7 @@ function tutorial(step){
 }
 // le début de l'histoire s'affiche une fois, entre le tuto et la première partie
 function endTuto(){
+  if(S.tut)once(S.tut>=4?'tuto-fini':'tuto-passe');
   try{store.setItem('ile-tuto','1')}catch(e){}
   let link;try{link=store.getItem('ile-invitation');if(link)store.setItem('ile-intro','1')}catch(e){}
   if(link){start(loadGame());return invite()}
@@ -1714,13 +1745,14 @@ function openDay(){
   const d=dayGame(),u=duelGame(),late=lateGame();
   openCard(`<div class="big">📅</div><h3>Les défis</h3><section><b>Défi du jour :</b> la même île et les mêmes pièces pour tout le monde. Un essai par jour.${d?.over?`<br><small>${T(SEEN_BY)}</small>`:''}</section><section><b>Entre amis :</b> jouez une île, puis envoyez-la par message à la personne de votre choix.</section>`,[
     ...(late?[['🌙 Finir le défi d\'hier',()=>start(late)]]:[]),
-    [d?.over?'📅 Mon résultat du jour':d?'📅 Reprendre le défi du jour':'📅 Jouer le défi du jour',()=>d?.over?shareDay(d):d?start(d):start(null,DAY_LEVEL,today())],
+    [d?.over?'📅 Mon résultat du jour':d?'📅 Reprendre le défi du jour':'📅 Jouer le défi du jour',()=>d?.over?shareDay(d):d?start(d):(once('defi'),start(null,DAY_LEVEL,today()))],
     ...(d?.over?[['🏆 Classement du jour',()=>ranking(d)]]:[]),
     [u?'🤝 Reprendre le défi entre amis':'🤝 Défier un ami',()=>u?start(u):explainDuel()],['Fermer']]);
 }
 const verdict=(me,ami)=>me>ami?['🏆','Vous gagnez\u00a0!']:me<ami?['🌊','Votre ami gagne cette fois\u00a0!']:['🤝','Égalité parfaite\u00a0!'];
 const duelLabel=d=>d.vs===undefined?'📤 Envoyer le défi à un ami':'📤 Renvoyer mon score à mon ami';
 function sendDuel(d){
+  once('ami');
   const hash=`#defi=1.${d.day}.${d.score}`;
   const text=T`J'ai marqué ${pts(d.score)} points sur Sauve ton île 🏝️`+' '+T(d.vs===undefined?'Fais mieux que moi, sur la même île\u00a0!':'Compare avec ton score\u00a0!');
   if(!LIVE)return mockDuel(hash,text);
@@ -2014,13 +2046,13 @@ function place(h,r,c){
   if(S.tut&&!cells(p).every(([a,b])=>S.goal.includes((r+a)*N+c+b))){$('msg').textContent=T('Posez la pièce sur les cases qui clignotent.');return false}
   for(const[a,b]of cells(p))S.g[(r+a)*N+c+b]=p.k;
   fx.put=cells(p).map(([a,b])=>(r+a)*N+c+b);
-  S.score+=cells(p).length*10;S.hand[h]=null;$('msg').textContent='';sound('pose');
+  once(S.tut?'tuto-debut':'joue');S.score+=cells(p).length*10;S.hand[h]=null;$('msg').textContent='';sound('pose');
   dikes();
   if(S.hand.every(x=>!x))S.hand=[piece(),piece(),piece()];
   if(++S.moves%3===0)flood();
   checkStuck();
   if(S.tut){S.goal=[];S.lock=true;S.wait=true;$('msg').textContent=''}
-  else if(S.over)sound(S.won?'gagne':'perdu',.6);
+  else if(S.over)finish();
   sel=-1;render();return true;
 }
 const canPump=()=>S.pump>0&&S.g.some((v,i)=>inner(i)&&v===W);
@@ -2042,7 +2074,7 @@ function askCat(){
   if(!canHelp()||S.over||S.lock)return;
   if(drag)stopDrag();
   do S.hand=S.hand.map(p=>p&&piece());while(!S.hand.some(p=>p&&anyFit(p)));
-  S.help.cat--;sel=-1;$('msg').textContent=T('🐾 Biscuit rapporte de nouvelles pièces !');sound('tourne');sound('pose',.12);render();
+  once('biscuit');S.help.cat--;sel=-1;$('msg').textContent=T('🐾 Biscuit rapporte de nouvelles pièces !');sound('tourne');sound('pose',.12);render();
 }
 // Crabe (à partir du niveau 19) : il change de case à chaque marée et compte dans les lignes.
 // Pris dans une digue, il rend un coup de main ; un autre arrive deux marées plus tard.
@@ -2130,12 +2162,12 @@ function askZoe(){
   if(!(S.help?.zoe>0)||S.over||S.lock)return;
   if(giantNext()){$('msg').textContent=T('La vague géante est trop forte pour le phare !');return}
   if(drag)stopDrag();
-  S.warn=[];if(S.vents)S.bombs={};if(S.ice)S.still=true;S.help.zoe--;sel=-1;$('msg').textContent=T('💡 Zoé calme la mer : la prochaine marée ne touchera rien.');sound('or');render();
+  S.warn=[];if(S.vents)S.bombs={};if(S.ice)S.still=true;S.help.zoe--;once('zoe');sel=-1;$('msg').textContent=T('💡 Zoé calme la mer : la prochaine marée ne touchera rien.');sound('or');render();
 }
 // Malo pose un rocher sur une case libre
 function askMalo(i){
   if(S.g[i]!==0||!inner(i)){$('msg').textContent=T('Malo a besoin d\'une case de sable libre.');return}
-  S.g[i]=R;S.help.malo--;sel=-1;$('msg').textContent='';sound('pose');fx.wave.push(i);S.warn=S.warn.filter(j=>j!==i);
+  S.g[i]=R;S.help.malo--;once('malo');sel=-1;$('msg').textContent='';sound('pose');fx.wave.push(i);S.warn=S.warn.filter(j=>j!==i);
   dikes();checkStuck();if(S.over)sound('perdu',.6);render();
 }
 function pump(i){
@@ -2145,7 +2177,7 @@ function pump(i){
   // rien à pomper à cet endroit (mer profonde, bord) : la pompe va à la case inondée la plus proche
   const zone=around(i).length?around(i):around(nearest(wetland,i));
   zone.forEach(j=>{S.g[j]=0;fx.back.push(j)});
-  S.pump--;sel=-1;S.warn=S.warn.filter(wet);$('msg').textContent='';sound('digue');
+  S.pump--;once('pompe');sel=-1;S.warn=S.warn.filter(wet);$('msg').textContent='';sound('digue');
   checkStuck();if(S.over)sound('perdu',.6);render();
 }
 // Marée sans fin : un voisin accoste, le suivant arrive 5 marées plus tard ; une vague géante accompagne un radeau sur quatre, puis chacun à partir du 13e.
@@ -2395,7 +2427,7 @@ function render(){
     }
   }
   fx={gone:{},back:[],wave:[],fell:[]};saveGame();dayBar();
-  $('stats').style.display=S.tut?'none':'flex';document.body.classList.toggle('tut',!!S.tut);document.body.classList.toggle('attend',!!S.tut&&(!!S.wait||S.tut>=3));document.body.classList.toggle('corail',!!S.deep&&!S.lamps&&!S.shells&&!S.vents&&!S.ice);document.body.classList.toggle('volcan',!!S.vents);document.body.classList.toggle('glace',!!S.ice);document.body.classList.toggle('baleine',!!S.shells);document.body.classList.toggle('lanternes',!!S.lamps);
+  $('testeur').style.display=APPLI||S.tut?'none':'block';$('stats').style.display=S.tut?'none':'flex';document.body.classList.toggle('tut',!!S.tut);document.body.classList.toggle('attend',!!S.tut&&(!!S.wait||S.tut>=3));document.body.classList.toggle('corail',!!S.deep&&!S.lamps&&!S.shells&&!S.vents&&!S.ice);document.body.classList.toggle('volcan',!!S.vents);document.body.classList.toggle('glace',!!S.ice);document.body.classList.toggle('baleine',!!S.shells);document.body.classList.toggle('lanternes',!!S.lamps);
   const pb=$('pump');pb.style.display=S.level>=7&&!S.tut?'flex':'none';
   pb.innerHTML=face1('awa')+`<span>${sel===-2?T('Où ?'):T('Pompe')+' ×'+(S.pump||0)}</span>`;pb.setAttribute('aria-label',T`Pompe d'Awa, reste ${S.pump||0}`);
   for(const[id,name,uses]of[['cat','Biscuit','changer les pièces'],['malo','Malo','poser un rocher'],['zoe','Zoé','calmer la prochaine marée']]){
@@ -2596,7 +2628,8 @@ function title(){
   h.innerHTML=lab?'<button>🧪 Essai</button><button aria-label="Niveau suivant">⏭</button>':`<span>${T('Sauve ton île')}<small>${VERSION} · ${REPERE}</small></span><button aria-label="Mode essai">🧪</button>`;
   const[a,b]=h.querySelectorAll('button');a.onclick=openLab;if(b)b.onclick=()=>labStart((S.level||0)+1);
 }
-function boot(d){applyLang();recall();let seen;try{seen=store.getItem('ile-tuto')}catch(e){}if(d&&d.g&&!d.tut)start(d);else if(seen)start(onDay()||loadGame());else tutorial(1);checkLink();
+$('testeur').onclick=()=>becomeTester();
+function boot(d){count('ouverture');applyLang();recall();let seen;try{seen=store.getItem('ile-tuto')}catch(e){}if(d&&d.g&&!d.tut)start(d);else if(seen)start(onDay()||loadGame());else tutorial(1);checkLink();
   // jamais par-dessus un autre écran : une invitation ou une nouveauté passe d'abord, le nom attend l'ouverture suivante
   if(['card','story'].every(x=>$(x).style.display!=='flex'))welcome();else afterScreens(firstAge)}
 window.claude?.hot?.snapshot(()=>lab?null:S);
