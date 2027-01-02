@@ -124,6 +124,12 @@ header{position:relative;left:50%;transform:translateX(-50%);width:min(100vw - 2
 /* le tuto attend son bouton : pièces grisées, bouton mis en avant */
 .attend #tray{opacity:.3}.attend #tutobtn{font-size:17px;padding:8px 22px;margin-top:10px;animation:appel .9s ease-in-out infinite alternate}
 @media (max-height:640px){.attend #tutobtn{margin-top:4px}}
+/* étape 2 du tuto : la pièce à tourner se balance, un doigt la montre */
+.slot.tourner{position:relative;border-color:#ffd166}.tourner .mini{animation:balance 1.2s ease-in-out infinite}
+.tourner::before{content:'↻';position:absolute;left:10px;top:4px;font-size:24px;font-weight:700;color:#ffd166}
+.tourner::after{content:'👆';position:absolute;left:50%;bottom:-2px;font-size:26px;animation:doigt 1.2s ease-in-out infinite}
+@keyframes balance{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(22deg)}}
+@keyframes doigt{0%,100%{transform:translateY(6px)}50%{transform:translateY(-3px)}}
 @keyframes appel{from{box-shadow:0 0 0 0 #0e3a5388}to{box-shadow:0 0 0 7px #0e3a5333}}
 #tide.wait{background:#ffd166;color:#0e3a53;font-weight:700}
 #stats #levels{background:none;color:inherit;font:inherit;border-radius:8px;padding:10px;margin:-10px}
@@ -619,8 +625,10 @@ const DICO={
 'Corail':'Coral','Lanternes':'Lanterns','Baleine':'Whale','{0} dans {1} ⭐':'{0} in {1} ⭐','Village complet, bravo !':'Village complete, well done!','Construit : {0} !':'Built: {0}!','{0} nouveautés':'{0} new things','Gagnez des étoiles pour construire.':'Earn stars to build.',
 // tutoriel
 '1/4 · Glissez la pièce sur les cases qui clignotent. Une ligne ou une colonne pleine forme une digue et repousse la mer.':'1/4 · Drag the piece onto the flashing squares. A full row or column forms a seawall and pushes the sea back.',
-'2/4 · Les pointillés rouges annoncent la prochaine vague. Posez vos blocs dessus pour protéger le sable.':'2/4 · The red dotted squares show where the next wave will hit. Put your blocks on them to protect the sand.',
-'3/4 · La marée monte tous les 3 coups. Gardez le village 🏠 au sec jusqu\'à la dernière marée du niveau. Touchez une pièce pour la tourner.':'3/4 · The tide rises every 3 moves. Keep the village 🏠 dry until the last tide of the level. Tap a piece to turn it.',
+'2/4 · La pièce est dans le mauvais sens : touchez-la pour la tourner.':'2/4 · The piece is facing the wrong way: tap it to turn it.',
+'2/4 · Bien tourné ! La prochaine vague frappera les pointillés rouges : glissez la pièce dessus pour protéger le sable.':'2/4 · Nice turn! The next wave will hit the red dotted squares: drag the piece onto them to protect the sand.',
+'👆 Touchez la pièce pour la tourner.':'👆 Tap the piece to turn it.',
+'3/4 · La marée monte tous les 3 coups. Gardez le village 🏠 au sec jusqu\'à la dernière marée du niveau.':'3/4 · The tide rises every 3 moves. Keep the village 🏠 dry until the last tide of the level.',
 '4/4 · 🌤️ Mode calme : sans chrono. ⛈️ Mode tempête : si le temps est écoulé, la marée arrive et vos pièces changent ; score ×2. En haut : son, musique, tuto (?) et recommencer (↻).':'4/4 · 🌤️ Calm mode: no timer. ⛈️ Storm mode: when time runs out, the tide comes in and your pieces change; score ×2. At the top: sound, music, help (?) and restart (↻).',
 'Ligne complète ! Ses blocs forment une digue puis disparaissent : la place se libère pour de nouvelles pièces, la mer recule et vous gagnez des points. Cela marche aussi avec une colonne. Avec 4 blocs de même couleur, l\'effet est doublé !':'Full line! Its blocks form a seawall, then disappear: that makes room for new pieces, the sea pulls back and you score points. It works with a column too. With 4 blocks of the same color, the effect is doubled!',
 'La vague a cassé les blocs posés sur les pointillés, mais le sable dessous est sauvé.':'The wave broke the blocks on the dotted squares, but the sand underneath is safe.',
@@ -1012,7 +1020,7 @@ const LIVE=location.hostname.endsWith('.github.io');
 // APPLI : dans l'appli Android, qui sert le jeu sous la même adresse (dossier android/)
 const APPLI=!!window.Appli;
 // VERSION part avec chaque avis, au début du mot : à changer à chaque nouvelle version
-const VERSION='v0.23';
+const VERSION='v0.24';
 // REPERE : heure de la mise à jour, affichée sous le titre hors de l'adresse publique ; à changer à chaque envoi sur la page privée
 const REPERE='01/01, 20:44';
 const ASK_AFTER=3;
@@ -1660,7 +1668,10 @@ function start(saved,level,day,more){
   announce();
 }
 
-// Mini tuto en 3 étapes
+// étape 2 du tuto : la pièce attend d'être tournée
+const lying=()=>S.tut===2&&S.hand[1]?.s==='##';
+const tutoHint=()=>T(lying()?'👆 Touchez la pièce pour la tourner.':'Posez la pièce sur les cases qui clignotent.');
+// Mini tuto en 4 étapes
 function tutorial(step){
   const at=(r,c)=>r*N+c;
   S={};S={g:Array.from({length:81},(_,i)=>inner(i)?0:W),score:0,tides:0,moves:0,warn:[],hand:[null,null,null],over:'',tut:step,goal:[]};
@@ -1671,7 +1682,7 @@ function tutorial(step){
     S.hand[1]={s:'###',k:1};S.goal=[at(2,5),at(2,6),at(2,7)];
   }
   if(step===2){
-    S.moves=2;S.hand[1]={s:'#|#',k:3};
+    S.moves=2;S.hand[1]={s:'##',k:3}; // couchée : le joueur doit la tourner
     S.goal=[at(4,1),at(5,1)];S.warn=[...S.goal];
   }
   sel=-1;$('msg').textContent='';render();
@@ -2057,7 +2068,7 @@ function dikes(){
 function place(h,r,c){
   const p=S.hand[h];
   if(!p||S.over||S.lock||!fits(p,r,c))return false;
-  if(S.tut&&!cells(p).every(([a,b])=>S.goal.includes((r+a)*N+c+b))){$('msg').textContent=T('Posez la pièce sur les cases qui clignotent.');return false}
+  if(S.tut&&!cells(p).every(([a,b])=>S.goal.includes((r+a)*N+c+b))){$('msg').textContent=tutoHint();return false}
   for(const[a,b]of cells(p))S.g[(r+a)*N+c+b]=p.k;
   fx.put=cells(p).map(([a,b])=>(r+a)*N+c+b);
   once(S.tut?'tuto-debut':'joue');S.score+=cells(p).length*10;S.hand[h]=null;$('msg').textContent='';sound('pose');
@@ -2420,6 +2431,7 @@ function render(){
       s.appendChild(m);
       if(!anyFit(p))s.classList.add('no');
       if(h===sel)s.classList.add('sel');
+      if(lying())s.classList.add('tourner');
     }
     t.appendChild(s);
   });
@@ -2431,8 +2443,8 @@ function render(){
   if(S.tut){
     $('tutotext').textContent=[
       '1/4 · Glissez la pièce sur les cases qui clignotent. Une ligne ou une colonne pleine forme une digue et repousse la mer.',
-      '2/4 · Les pointillés rouges annoncent la prochaine vague. Posez vos blocs dessus pour protéger le sable.',
-      '3/4 · La marée monte tous les 3 coups. Gardez le village 🏠 au sec jusqu\'à la dernière marée du niveau. Touchez une pièce pour la tourner.',
+      lying()?'2/4 · La pièce est dans le mauvais sens : touchez-la pour la tourner.':'2/4 · Bien tourné ! La prochaine vague frappera les pointillés rouges : glissez la pièce dessus pour protéger le sable.',
+      '3/4 · La marée monte tous les 3 coups. Gardez le village 🏠 au sec jusqu\'à la dernière marée du niveau.',
       '4/4 · 🌤️ Mode calme : sans chrono. ⛈️ Mode tempête : si le temps est écoulé, la marée arrive et vos pièces changent ; score ×2. En haut : son, musique, tuto (?) et recommencer (↻).'].map(T)[S.tut-1];
     $('tutobtn').textContent=T(S.tut===4?'Jouer':S.tut>=3?'Suivant':'Passer le tuto');
     if(S.wait){
@@ -2537,8 +2549,8 @@ addEventListener('pointerup',e=>{
   const{h,moved}=drag,p=S.hand[h];
   const o=moved?snap(p,...corner(p,e)):null;
   stopDrag();
-  if(!moved){if(!S.tut){S.hand[h]=rotate(p);sel=h;sound('tourne');$('msg').textContent=''}render();return}
-  if(!o||!place(h,...o))render();
+  if(!moved){if(!S.tut||S.tut===2){S.hand[h]=rotate(p);sel=h;sound('tourne');$('msg').textContent=''}render();return}
+  if(!o||!place(h,...o)){if(lying())$('msg').textContent=tutoHint();render()}
 });
 addEventListener('pointercancel',()=>{if(drag){stopDrag();render()}});
 addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,img'))e.preventDefault()});
@@ -2554,8 +2566,8 @@ $('board').addEventListener('click',e=>{
   if(sel===-3)return askMalo(spot);
   const p=S.hand[sel];if(sel<0||!p)return;
   const[r,c]=rc(spot),[h,w]=size(p);
-  const g=geo(),o=snap(p,g.x+(c-(w-1>>1))*g.step,g.y+(r-(h-1>>1))*g.step);
-  if(!o||!place(sel,...o))$('msg').textContent=T(S.tut?'Posez la pièce sur les cases qui clignotent.':'La pièce ne rentre pas ici.');
+  const g=geo(),o=S.tut&&S.goal.includes(spot)?rc(S.goal[0]):snap(p,g.x+(c-(w-1>>1))*g.step,g.y+(r-(h-1>>1))*g.step);
+  if(!o||!place(sel,...o))$('msg').textContent=S.tut?tutoHint():T('La pièce ne rentre pas ici.');
 });
 $('help').onclick=recap;$('levels').onclick=openMap;
 $('tutobtn').onclick=()=>S.wait||(S.tut>=3&&S.tut<4)?tutorial(S.tut+1):endTuto();
